@@ -30,6 +30,7 @@
 namespace local_hand2stack\ocr;
 
 use local_hand2stack\local\input_mode;
+use local_hand2stack\ocr\provider\claude;
 use local_hand2stack\ocr\provider\mathpix;
 
 defined('MOODLE_INTERNAL') || die();
@@ -40,6 +41,7 @@ final class recognizer_factory {
     /** Every backend, by the name stored in the setting. */
     private const PROVIDERS = [
         mathpix::NAME => mathpix::class,
+        claude::NAME => claude::class,
     ];
 
     /** Backend names with their display names, for the settings page. */

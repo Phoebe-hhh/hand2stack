@@ -7,7 +7,7 @@
 // (at your option) any later version.
 
 /**
- * Turn a Mathpix response into the recognition result the browser receives.
+ * Turn a recognition response, in Mathpix's shape, into the result the browser receives.
  *
  * @package    local_hand2stack
  * @copyright  2026 Phoebe Huang
@@ -43,6 +43,17 @@ final class response_parser {
             throw new \moodle_exception('mathpixrequestfailed', 'local_hand2stack', '', null, $message);
         }
 
+        return self::from_response($data);
+    }
+
+    /**
+     * Build the browser's result from a response in Mathpix's shape: the
+     * complete document as `text` (prose with `$...$` and `\[...\]` maths)
+     * and, optionally, each formula's LaTeX and AsciiMath under `data`.
+     * Other backends describe their transcription this way, so everything
+     * after recognition is shared.
+     */
+    public static function from_response(array $data): array {
         $rawlatex = self::extract_latex($data);
         $rawascii = self::extract_data_value($data, 'asciimath');
         $rawtext = isset($data['text']) && is_string($data['text']) ? trim($data['text']) : '';

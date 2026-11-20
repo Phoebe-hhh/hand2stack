@@ -29,6 +29,11 @@ class provider implements
             'strokes' => 'privacy:metadata:mathpix:strokes',
         ], 'privacy:metadata:mathpix');
 
+        $collection->add_external_location_link('claude', [
+            'image' => 'privacy:metadata:claude:image',
+            'strokes' => 'privacy:metadata:claude:strokes',
+        ], 'privacy:metadata:claude');
+
         $collection->add_database_table('local_hand2stack_sess', [
             'userid' => 'privacy:metadata:session:userid',
             'rawlatex' => 'privacy:metadata:session:rawlatex',

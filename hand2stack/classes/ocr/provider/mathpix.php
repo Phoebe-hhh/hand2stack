@@ -17,6 +17,7 @@ namespace local_hand2stack\ocr\provider;
 
 use local_hand2stack\ocr\recognizer;
 use local_hand2stack\ocr\response_parser;
+use local_hand2stack\ocr\stroke_renderer;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -79,7 +80,7 @@ final class mathpix implements recognizer {
 
     /** Recognize browser-captured digital ink without exposing Mathpix credentials. */
     public function recognize_strokes(array $x, array $y): array {
-        self::validate_strokes($x, $y);
+        stroke_renderer::validate($x, $y);
 
         $appid = trim((string)get_config('local_hand2stack', 'mathpixappid'));
         $appkey = trim((string)get_config('local_hand2stack', 'mathpixappkey'));
@@ -132,29 +133,5 @@ final class mathpix implements recognizer {
         // the client returns the reason as the body, with no status.
         $error = $errno !== 0 ? (string)$curl->error : ($status === 0 ? (string)$body : '');
         return [$body, $errno, $error, $status];
-    }
-
-    private static function validate_strokes(array $x, array $y): void {
-        if (!$x || count($x) !== count($y) || count($x) > 1000) {
-            throw new \moodle_exception('invalidstrokes', 'local_hand2stack');
-        }
-        $pointcount = 0;
-        foreach ($x as $index => $xstroke) {
-            $ystroke = $y[$index] ?? null;
-            if (!is_array($xstroke) || !is_array($ystroke) || !$xstroke || count($xstroke) !== count($ystroke)) {
-                throw new \moodle_exception('invalidstrokes', 'local_hand2stack');
-            }
-            $pointcount += count($xstroke);
-            if ($pointcount > 50000) {
-                throw new \moodle_exception('invalidstrokes', 'local_hand2stack');
-            }
-            foreach ($xstroke as $pointindex => $xvalue) {
-                $yvalue = $ystroke[$pointindex];
-                if (!is_numeric($xvalue) || !is_numeric($yvalue)
-                        || abs((float)$xvalue) > 100000 || abs((float)$yvalue) > 100000) {
-                    throw new \moodle_exception('invalidstrokes', 'local_hand2stack');
-                }
-            }
-        }
     }
 }

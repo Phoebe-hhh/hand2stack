@@ -96,3 +96,10 @@ test('each recognition event names the backend that produced it', () => {
         assert.match(source, /'recognizer' => \$recognizer->name\(\)/);
     }
 });
+
+test('Claude requests also go through Moodle\'s HTTP client', () => {
+    const claude = fs.readFileSync(path.join(pluginRoot, 'classes/ocr/provider/claude.php'), 'utf8');
+    assert.doesNotMatch(claude, /curl_init\(/);
+    assert.match(claude, /new \\curl\(\)/);
+    assert.match(claude, /'x-api-key: ' \. \$apikey/);
+});

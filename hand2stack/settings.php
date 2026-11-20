@@ -66,6 +66,53 @@ if ($hassiteconfig) {
             ''
         ));
 
+        $settings->add(new admin_setting_heading(
+            'local_hand2stack/claudeheading',
+            get_string('recognizer_claude', 'local_hand2stack'),
+            get_string('claudeheading_desc', 'local_hand2stack')
+        ));
+
+        $settings->add(new admin_setting_configpasswordunmask(
+            'local_hand2stack/claudeapikey',
+            get_string('claudeapikey', 'local_hand2stack'),
+            get_string('claudeapikey_desc', 'local_hand2stack'),
+            ''
+        ));
+
+        $settings->add(new admin_setting_configtext(
+            'local_hand2stack/claudemodel',
+            get_string('claudemodel', 'local_hand2stack'),
+            get_string('claudemodel_desc', 'local_hand2stack'),
+            \local_hand2stack\ocr\provider\claude::DEFAULT_MODEL,
+            PARAM_ALPHANUMEXT
+        ));
+
+        $efforts = [];
+        foreach (\local_hand2stack\ocr\provider\claude::EFFORTS as $effort) {
+            $efforts[$effort] = get_string('claudeeffort_' . $effort, 'local_hand2stack');
+        }
+        $settings->add(new admin_setting_configselect(
+            'local_hand2stack/claudeeffort',
+            get_string('claudeeffort', 'local_hand2stack'),
+            get_string('claudeeffort_desc', 'local_hand2stack'),
+            \local_hand2stack\ocr\provider\claude::DEFAULT_EFFORT,
+            $efforts
+        ));
+
+        $settings->add(new admin_setting_configtext(
+            'local_hand2stack/claudetimeout',
+            get_string('claudetimeout', 'local_hand2stack'),
+            get_string('claudetimeout_desc', 'local_hand2stack'),
+            \local_hand2stack\ocr\provider\claude::DEFAULT_TIMEOUT,
+            PARAM_INT
+        ));
+
+        $settings->add(new admin_setting_heading(
+            'local_hand2stack/generalheading',
+            get_string('generalheading', 'local_hand2stack'),
+            ''
+        ));
+
         $settings->add(new admin_setting_configtext(
             'local_hand2stack/maxfilesize',
             get_string('maxfilesize', 'local_hand2stack'),
