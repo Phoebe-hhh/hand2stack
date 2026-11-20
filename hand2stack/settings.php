@@ -29,6 +29,12 @@ if ($hassiteconfig) {
             1
         ));
 
+        $settings->add(new admin_setting_heading(
+            'local_hand2stack/recognitionheading',
+            get_string('recognitionheading', 'local_hand2stack'),
+            ''
+        ));
+
         // A quiz uses this backend unless its settings page chose another; see recognizer_factory.
         $settings->add(new admin_setting_configselect(
             'local_hand2stack/recognizer',
@@ -45,12 +51,6 @@ if ($hassiteconfig) {
             0
         ));
 
-        $settings->add(new admin_setting_heading(
-            'local_hand2stack/mathpixheading',
-            get_string('recognizer_mathpix', 'local_hand2stack'),
-            ''
-        ));
-
         $settings->add(new admin_setting_configtext(
             'local_hand2stack/mathpixappid',
             get_string('mathpixappid', 'local_hand2stack'),
@@ -64,12 +64,6 @@ if ($hassiteconfig) {
             get_string('mathpixappkey', 'local_hand2stack'),
             get_string('mathpixappkey_desc', 'local_hand2stack'),
             ''
-        ));
-
-        $settings->add(new admin_setting_heading(
-            'local_hand2stack/claudeheading',
-            get_string('recognizer_claude', 'local_hand2stack'),
-            get_string('claudeheading_desc', 'local_hand2stack')
         ));
 
         $settings->add(new admin_setting_configpasswordunmask(
@@ -107,12 +101,6 @@ if ($hassiteconfig) {
             PARAM_INT
         ));
 
-        $settings->add(new admin_setting_heading(
-            'local_hand2stack/deepseekheading',
-            get_string('recognizer_deepseek', 'local_hand2stack'),
-            get_string('deepseekheading_desc', 'local_hand2stack')
-        ));
-
         $settings->add(new admin_setting_configpasswordunmask(
             'local_hand2stack/deepseekapikey',
             get_string('deepseekapikey', 'local_hand2stack'),
@@ -135,6 +123,18 @@ if ($hassiteconfig) {
             \local_hand2stack\ocr\provider\deepseek::DEFAULT_TIMEOUT,
             PARAM_INT
         ));
+
+        // One backend's settings at a time: the others keep their saved values.
+        $backendsettings = [
+            'mathpix' => ['mathpixappid', 'mathpixappkey'],
+            'claude' => ['claudeapikey', 'claudemodel', 'claudeeffort', 'claudetimeout'],
+            'deepseek' => ['deepseekapikey', 'deepseekmodel', 'deepseektimeout'],
+        ];
+        foreach ($backendsettings as $backend => $names) {
+            foreach ($names as $name) {
+                $settings->hide_if('local_hand2stack/' . $name, 'local_hand2stack/recognizer', 'neq', $backend);
+            }
+        }
 
         $settings->add(new admin_setting_heading(
             'local_hand2stack/generalheading',

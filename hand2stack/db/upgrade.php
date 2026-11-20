@@ -203,5 +203,10 @@ function xmldb_local_hand2stack_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026112001, 'local', 'hand2stack');
     }
 
+    if ($oldversion < 2026112002) {
+        // Settings for the Claude and DeepSeek backends: the upgrade writes their defaults.
+        upgrade_plugin_savepoint(true, 2026112002, 'local', 'hand2stack');
+    }
+
     return true;
 }
