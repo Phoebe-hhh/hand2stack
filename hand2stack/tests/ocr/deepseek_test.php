@@ -46,6 +46,7 @@ final class deepseek_test extends \advanced_testcase {
         // The same instructions as Claude, plus the JSON shape JSON mode needs in the prompt.
         $this->assertStringStartsWith(transcription_prompt::SYSTEM, $body['messages'][0]['content']);
         $this->assertStringContainsString('{"text":', $body['messages'][0]['content']);
+        $this->assertStringContainsString('"formulas":', $body['messages'][0]['content']);
         $image = $body['messages'][1]['content'][0];
         $this->assertSame('image_url', $image['type']);
         $this->assertSame('data:image/jpeg;base64,' . base64_encode('JPEGBYTES'), $image['image_url']['url']);
@@ -58,31 +59,32 @@ final class deepseek_test extends \advanced_testcase {
     }
 
     public function test_the_transcription_is_the_content_not_the_reasoning(): void {
-        $this->assertSame('$x=2$', deepseek::parse_text(self::reply('{"text": " $x=2$ "}'), 0, '', 200));
+        $this->assertSame(['text' => '$x=2$', 'formulas' => [['x=2', 'x=2']]], deepseek::parse_answer(
+            self::reply('{"text": " $x=2$ ", "formulas": [{"latex": "x=2", "asciimath": "x=2"}]}'), 0, '', 200));
     }
 
     public function test_a_content_filter_stop_is_a_refusal(): void {
         $this->expectException(\moodle_exception::class);
         $this->expectExceptionMessage(get_string('deepseekrefused', 'local_hand2stack'));
-        deepseek::parse_text(self::reply('', 'content_filter'), 0, '', 200);
+        deepseek::parse_answer(self::reply('', 'content_filter'), 0, '', 200);
     }
 
     public function test_a_truncated_reply_is_an_invalid_response(): void {
         $this->expectException(\moodle_exception::class);
         $this->expectExceptionMessage(get_string('deepseekinvalidresponse', 'local_hand2stack'));
-        deepseek::parse_text(self::reply('{"text": "x', 'length'), 0, '', 200);
+        deepseek::parse_answer(self::reply('{"text": "x', 'length'), 0, '', 200);
     }
 
     public function test_json_without_the_text_field_is_an_invalid_response(): void {
         $this->expectException(\moodle_exception::class);
         $this->expectExceptionMessage(get_string('deepseekinvalidresponse', 'local_hand2stack'));
-        deepseek::parse_text(self::reply('{"latex": "x=2"}'), 0, '', 200);
+        deepseek::parse_answer(self::reply('{"latex": "x=2"}'), 0, '', 200);
     }
 
     public function test_an_api_error_reports_its_message(): void {
         $response = json_encode(['error' => ['message' => 'Authentication Fails', 'type' => 'authentication_error']]);
         try {
-            deepseek::parse_text($response, 0, '', 401);
+            deepseek::parse_answer($response, 0, '', 401);
             $this->fail('An HTTP 401 must fail.');
         } catch (\moodle_exception $error) {
             $this->assertSame('deepseekrequestfailed', $error->errorcode);

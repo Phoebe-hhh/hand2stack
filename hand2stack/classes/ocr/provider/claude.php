@@ -103,20 +103,7 @@ final class claude implements recognizer {
             'output_config' => [
                 // Set explicitly: Claude Opus 5.5's default is medium, other models' high.
                 'effort' => in_array($effort, self::EFFORTS, true) ? $effort : self::DEFAULT_EFFORT,
-                'format' => [
-                    'type' => 'json_schema',
-                    'schema' => [
-                        'type' => 'object',
-                        'properties' => [
-                            'text' => [
-                                'type' => 'string',
-                                'description' => 'The whole transcription: prose with $...$ inline maths and \\[...\\] display maths.',
-                            ],
-                        ],
-                        'required' => ['text'],
-                        'additionalProperties' => false,
-                    ],
-                ],
+                'format' => ['type' => 'json_schema', 'schema' => transcription_prompt::schema()],
             ],
             'messages' => [[
                 'role' => 'user',
@@ -163,13 +150,16 @@ final class claude implements recognizer {
         }
 
         [$response, $errno, $error, $status] = self::post($payload, $headers);
-        return response_parser::from_response(['text' => self::parse_text($response, $errno, $error, $status)]);
+        $answer = self::parse_answer($response, $errno, $error, $status);
+        return response_parser::from_transcription($answer['text'], $answer['formulas']);
     }
 
     /**
      * The transcription in a Messages API response. Public for the tests.
+     *
+     * @return array ['text' => string, 'formulas' => [[LaTeX, AsciiMath], ...]]
      */
-    public static function parse_text($response, int $errno, string $error, int $status): string {
+    public static function parse_answer($response, int $errno, string $error, int $status): array {
         if ($response === false || $errno !== 0 || $status === 0) {
             throw new \moodle_exception('clauderequestfailed', 'local_hand2stack', '', null, $error);
         }
@@ -195,11 +185,11 @@ final class claude implements recognizer {
                 $json .= $block['text'];
             }
         }
-        $result = json_decode($json, true);
-        if (!is_array($result) || !is_string($result['text'] ?? null)) {
+        $answer = transcription_prompt::read_answer($json);
+        if ($answer === null) {
             throw new \moodle_exception('claudeinvalidresponse', 'local_hand2stack');
         }
-        return trim($result['text']);
+        return $answer;
     }
 
     /** Send through Moodle's HTTP client, as provider\mathpix does. */

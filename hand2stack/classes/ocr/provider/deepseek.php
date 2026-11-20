@@ -106,11 +106,16 @@ final class deepseek implements recognizer {
             'Authorization: Bearer ' . $apikey,
             'Content-Type: application/json',
         ]);
-        return response_parser::from_response(['text' => self::parse_text($response, $errno, $error, $status)]);
+        $answer = self::parse_answer($response, $errno, $error, $status);
+        return response_parser::from_transcription($answer['text'], $answer['formulas']);
     }
 
-    /** The transcription in a Chat Completions response. Public for the tests. */
-    public static function parse_text($response, int $errno, string $error, int $status): string {
+    /**
+     * The transcription in a Chat Completions response. Public for the tests.
+     *
+     * @return array ['text' => string, 'formulas' => [[LaTeX, AsciiMath], ...]]
+     */
+    public static function parse_answer($response, int $errno, string $error, int $status): array {
         if ($response === false || $errno !== 0 || $status === 0) {
             throw new \moodle_exception('deepseekrequestfailed', 'local_hand2stack', '', null, $error);
         }
@@ -131,11 +136,11 @@ final class deepseek implements recognizer {
             throw new \moodle_exception('deepseekinvalidresponse', 'local_hand2stack');
         }
         // The reasoning, if any, is in reasoning_content; the answer is content.
-        $result = json_decode((string)($choice['message']['content'] ?? ''), true);
-        if (!is_array($result) || !is_string($result['text'] ?? null)) {
+        $answer = transcription_prompt::read_answer((string)($choice['message']['content'] ?? ''));
+        if ($answer === null) {
             throw new \moodle_exception('deepseekinvalidresponse', 'local_hand2stack');
         }
-        return trim($result['text']);
+        return $answer;
     }
 
     /** Send through Moodle's HTTP client, as the other backends do. */

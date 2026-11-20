@@ -79,6 +79,59 @@ final class response_parser {
         ];
     }
 
+    /**
+     * Build the browser's result from an LLM transcription: the text in
+     * Mathpix's format and [LaTeX, AsciiMath] for each formula.
+     *
+     * The AsciiMath only displays the Free-text working, which is read and not
+     * graded. The algebraic review rows take the LaTeX path, as if there were no
+     * AsciiMath: Mathpix's AsciiMath is trusted there (implicit products are
+     * made explicit on Insert), and an LLM's could differ from its own LaTeX.
+     */
+    public static function from_transcription(string $text, array $formulas): array {
+        $text = trim($text);
+        $rawlatex = self::extract_latex(['text' => $text]);
+        $lines = document_builder::build_document_lines($text, $rawlatex, []);
+        $stack = self::recommended_stack($lines);
+        if ($stack === '') {
+            $stack = stack_converter::normalize_selection($rawlatex);
+        }
+
+        return [
+            'raw_latex' => $rawlatex,
+            'raw_asciimath' => '',
+            'raw_text' => $text,
+            'freetext' => freetext_builder::build($text, '', $rawlatex, self::pair_formulas($text, $formulas)),
+            'stack' => $stack,
+            'text' => $stack,
+            'lines' => $lines,
+        ];
+    }
+
+    /**
+     * Key each AsciiMath by the formula as it stands in the text. When the
+     * backend listed exactly the text's formulas, they are paired in order, so
+     * a LaTeX copied with small differences still finds its formula; otherwise
+     * the backend's own LaTeX is the key, and a formula it does not match keeps
+     * the LaTeX path.
+     */
+    private static function pair_formulas(string $text, array $formulas): array {
+        $segments = [];
+        foreach (document_builder::document_segments($text) as [$type, $value]) {
+            if ($type !== 'text') {
+                $segments[] = $value;
+            }
+        }
+        if (count($segments) !== count($formulas)) {
+            return $formulas;
+        }
+        $pairs = [];
+        foreach ($formulas as $i => $formula) {
+            $pairs[] = [$segments[$i], $formula[1]];
+        }
+        return $pairs;
+    }
+
     private static function recommended_stack(array $lines): string {
         for ($i = count($lines) - 1; $i >= 0; $i--) {
             if ($lines[$i]['stack'] !== '') {
