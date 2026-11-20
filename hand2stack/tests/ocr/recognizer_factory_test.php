@@ -16,6 +16,7 @@
 
 namespace local_hand2stack;
 
+use local_hand2stack\local\input_mode;
 use local_hand2stack\ocr\provider\mathpix;
 use local_hand2stack\ocr\recognizer;
 use local_hand2stack\ocr\recognizer_factory;
@@ -34,7 +35,7 @@ final class recognizer_factory_test extends \advanced_testcase {
         unset_config('recognizer', 'local_hand2stack');
 
         $this->assertSame(mathpix::NAME, recognizer_factory::site_choice());
-        $this->assertInstanceOf(mathpix::class, recognizer_factory::get());
+        $this->assertInstanceOf(mathpix::class, recognizer_factory::for_request());
     }
 
     public function test_an_unknown_saved_backend_falls_back_to_mathpix(): void {
@@ -66,5 +67,55 @@ final class recognizer_factory_test extends \advanced_testcase {
 
         set_config('mathpixappkey', 'key', 'local_hand2stack');
         $this->assertTrue(mathpix::is_configured());
+    }
+    public function test_a_quiz_keeps_its_own_backend_choice(): void {
+        $this->resetAfterTest();
+        input_mode::set_recognizer_for_cm(42, mathpix::NAME);
+
+        $this->assertSame(mathpix::NAME, input_mode::recognizer_for_cm(42));
+        $this->assertSame(mathpix::NAME, recognizer_factory::choice_for_cm(42));
+    }
+
+    public function test_a_quiz_on_the_site_default_stores_no_row(): void {
+        global $DB;
+        $this->resetAfterTest();
+        input_mode::set_recognizer_for_cm(43, '');
+
+        $this->assertFalse($DB->record_exists('local_hand2stack_cm', ['cmid' => 43]));
+        $this->assertSame('', input_mode::recognizer_for_cm(43));
+    }
+
+    public function test_a_backend_removed_since_the_quiz_chose_it_falls_back_to_the_site(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $DB->insert_record('local_hand2stack_cm', (object)[
+            'cmid' => 44, 'inputmode' => input_mode::NORMAL, 'identified' => 0,
+            'recognizer' => 'removedbackend', 'timemodified' => time(),
+        ]);
+
+        $this->assertSame(recognizer_factory::site_choice(), recognizer_factory::choice_for_cm(44));
+    }
+
+    public function test_the_site_can_force_its_backend_on_every_quiz(): void {
+        global $DB;
+        $this->resetAfterTest();
+        // A quiz whose own choice is not the site's.
+        $DB->insert_record('local_hand2stack_cm', (object)[
+            'cmid' => 45, 'inputmode' => input_mode::NORMAL, 'identified' => 0,
+            'recognizer' => 'otherbackend', 'timemodified' => time(),
+        ]);
+        set_config('recognizerforce', 1, 'local_hand2stack');
+
+        $this->assertTrue(recognizer_factory::site_forced());
+        $this->assertSame(recognizer_factory::site_choice(), recognizer_factory::choice_for_cm(45));
+        // The quiz's choice is kept for when the override is turned off.
+        $this->assertSame('otherbackend', input_mode::recognizer_for_cm(45));
+    }
+
+    public function test_a_mobile_session_uses_the_backend_saved_when_it_opened(): void {
+        $this->resetAfterTest();
+        $this->assertSame(mathpix::NAME, recognizer_factory::saved(mathpix::NAME)->name());
+        $this->assertSame(recognizer_factory::site_choice(), recognizer_factory::saved(null)->name());
+        $this->assertSame(recognizer_factory::site_choice(), recognizer_factory::saved('removedbackend')->name());
     }
 }

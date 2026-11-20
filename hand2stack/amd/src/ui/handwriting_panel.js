@@ -507,7 +507,8 @@ define([
                 const result = await postStrokes({x: strokes.map(s => s.x), y: strokes.map(s => s.y)});
                 if (!requestCoordinator.isCurrent(requestId)) return;
                 const stackResult = result.stack || result.text || '';
-                resultPanel._hand2stackRecognition = {requestId, source: 'handwrite', latencyMs: Date.now() - startedAt};
+                resultPanel._hand2stackRecognition = {requestId, source: 'handwrite', latencyMs: Date.now() - startedAt,
+                    recognizer: result.recognizer || null};
                 updateResultPanel(resultPanel, result.raw_latex || '', result.raw_asciimath || '', stackResult,
                     answerBox, result.lines || [], result.freetext || result.raw_text || '', snapshotCanvas(canvas));
                 if (config.autofill) {

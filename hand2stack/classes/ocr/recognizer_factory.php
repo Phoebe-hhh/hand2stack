@@ -17,9 +17,11 @@
 /**
  * Choose the recognition backend for a request.
  *
- * The site administrator picks the backend in the plugin settings. Mathpix is
- * the default, so a site that never visits the setting keeps the behaviour of
- * 0.6.3 and earlier.
+ * The site administrator picks the site's backend in the plugin settings, and
+ * a teacher may pick another for one quiz on its settings page. The
+ * administrator can also force the site's backend on every quiz, whatever the
+ * quizzes chose. Mathpix is the default, so a site that never visits the
+ * settings keeps the behaviour of 0.6.3 and earlier.
  *
  * @package    local_hand2stack
  * @copyright  2026 Phoebe Huang
@@ -27,6 +29,7 @@
  */
 namespace local_hand2stack\ocr;
 
+use local_hand2stack\local\input_mode;
 use local_hand2stack\ocr\provider\mathpix;
 
 defined('MOODLE_INTERNAL') || die();
@@ -51,16 +54,59 @@ final class recognizer_factory {
     /** The site's chosen backend name; an unknown or empty value means the default. */
     public static function site_choice(): string {
         $name = (string)get_config('local_hand2stack', 'recognizer');
-        return isset(self::PROVIDERS[$name]) ? $name : self::DEFAULT;
+        return self::is_known($name) ? $name : self::DEFAULT;
     }
 
-    /** The backend that serves recognition requests. */
-    public static function get(): recognizer {
-        return self::create(self::site_choice());
+    /** Whether the site's backend overrides every quiz's own choice. */
+    public static function site_forced(): bool {
+        return (bool)get_config('local_hand2stack', 'recognizerforce');
+    }
+
+    public static function is_known(string $name): bool {
+        return isset(self::PROVIDERS[$name]);
+    }
+
+    /** The backend name a quiz uses: the forced site backend, the quiz's own, or the site's. */
+    public static function choice_for_cm(int $cmid): string {
+        if (!self::site_forced()) {
+            $name = input_mode::recognizer_for_cm($cmid);
+            if (self::is_known($name)) {
+                return $name;
+            }
+        }
+        return self::site_choice();
+    }
+
+    /** choice_for_cm() of the quiz a context belongs to; the site's outside a quiz. */
+    public static function choice_for_context(?\context $context): string {
+        if ($context && $context->contextlevel == CONTEXT_MODULE) {
+            return self::choice_for_cm((int)$context->instanceid);
+        }
+        return self::site_choice();
+    }
+
+    /**
+     * The backend name for a request from a page, which names itself with its
+     * context id as input_mode::require_recognition_allowed() reads it.
+     */
+    public static function choice_for_request(): string {
+        $contextid = optional_param('contextid', 0, PARAM_INT);
+        $context = $contextid > 0 ? \context::instance_by_id($contextid, IGNORE_MISSING) : null;
+        return self::choice_for_context($context ?: null);
+    }
+
+    /** The backend that serves a recognition request from a page. */
+    public static function for_request(): recognizer {
+        return self::create(self::choice_for_request());
+    }
+
+    /** A backend saved earlier (a mobile session's); the site's if unknown or unset. */
+    public static function saved(?string $name): recognizer {
+        return self::create(self::is_known((string)$name) ? (string)$name : self::site_choice());
     }
 
     public static function create(string $name): recognizer {
-        if (!isset(self::PROVIDERS[$name])) {
+        if (!self::is_known($name)) {
             throw new \coding_exception('Unknown Hand2STACK recognizer: ' . $name);
         }
         $class = self::PROVIDERS[$name];

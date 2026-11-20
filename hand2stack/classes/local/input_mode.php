@@ -87,6 +87,18 @@ final class input_mode {
         self::save($cmid, ['identified' => (int)$identified]);
     }
 
+    /** The recognition backend saved on the quiz; '' for the site default. */
+    public static function recognizer_for_cm(int $cmid): string {
+        global $DB;
+
+        return $cmid > 0 ? (string)$DB->get_field(self::TABLE, 'recognizer', ['cmid' => $cmid]) : '';
+    }
+
+    /** Save the quiz's backend; '' follows the site default. */
+    public static function set_recognizer_for_cm(int $cmid, string $recognizer): void {
+        self::save($cmid, ['recognizer' => $recognizer]);
+    }
+
     /** Update the quiz's row, adding one only for something other than the defaults. */
     private static function save(int $cmid, array $fields): void {
         global $DB;
@@ -98,9 +110,11 @@ final class input_mode {
             if ($changed) {
                 $DB->update_record(self::TABLE, (object)(['id' => $existing->id, 'timemodified' => time()] + $fields));
             }
-        } else if (($fields['inputmode'] ?? self::NORMAL) !== self::NORMAL || !empty($fields['identified'])) {
+        } else if (($fields['inputmode'] ?? self::NORMAL) !== self::NORMAL || !empty($fields['identified'])
+                || (string)($fields['recognizer'] ?? '') !== '') {
             $DB->insert_record(self::TABLE, (object)($fields + [
-                'cmid' => $cmid, 'inputmode' => self::NORMAL, 'identified' => 0, 'timemodified' => time(),
+                'cmid' => $cmid, 'inputmode' => self::NORMAL, 'identified' => 0, 'recognizer' => '',
+                'timemodified' => time(),
             ]));
         }
     }

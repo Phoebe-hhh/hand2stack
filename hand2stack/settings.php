@@ -29,13 +29,20 @@ if ($hassiteconfig) {
             1
         ));
 
-        // Each quiz then uses this backend; see recognizer_factory.
+        // A quiz uses this backend unless its settings page chose another; see recognizer_factory.
         $settings->add(new admin_setting_configselect(
             'local_hand2stack/recognizer',
             get_string('recognizer', 'local_hand2stack'),
             get_string('recognizer_desc', 'local_hand2stack'),
             \local_hand2stack\ocr\recognizer_factory::DEFAULT,
             \local_hand2stack\ocr\recognizer_factory::choices()
+        ));
+
+        $settings->add(new admin_setting_configcheckbox(
+            'local_hand2stack/recognizerforce',
+            get_string('recognizerforce', 'local_hand2stack'),
+            get_string('recognizerforce_desc', 'local_hand2stack'),
+            0
         ));
 
         $settings->add(new admin_setting_heading(

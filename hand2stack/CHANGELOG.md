@@ -5,7 +5,9 @@ use the Moodle component name `local_hand2stack` and install in `local/hand2stac
 
 ## Unreleased
 
-- Recognition goes through a backend chosen in the plugin settings (**Recognition backend**). Mathpix is the only backend so far and the default, so a site that never visits the setting behaves as before. The Mathpix code moved from `ocr\mathpix_client` to `ocr\provider\mathpix`.
+- Recognition goes through a backend chosen in the plugin settings (**Recognition backend**), and a teacher can choose another for one quiz on its settings page, next to the input mode. The quiz's choice is locked once learners have attempted it, like the input mode. **Use this backend on every quiz** lets the administrator apply the site's backend everywhere; the quizzes' own choices are kept for when it is turned off. Mathpix is the only backend so far and the default, so a site that never visits the settings behaves as before. The Mathpix code moved from `ocr\mathpix_client` to `ocr\provider\mathpix`.
+- A mobile upload uses the backend of the quiz its QR code was opened from, saved with the session.
+- Research log: `recognition_completed` names the backend that produced the result (`recognizer`). A quiz that follows the site default changes backend if the administrator changes the setting, so check this field before comparing results across a study.
 
 ## 0.6.3-alpha - 2026-11-20
 

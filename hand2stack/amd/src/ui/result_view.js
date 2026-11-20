@@ -79,6 +79,8 @@ define([
                 ok: true,
                 errorCode: null,
                 latencyMs: recognition.latencyMs,
+                // The backend that produced this result (Mathpix, an LLM, ...).
+                recognizer: recognition.recognizer || null,
                 mode: freeTextMode ? 'freetext' : 'lines',
                 ocr: {
                     rawLatex: research.clip(rawLatex, 8000),

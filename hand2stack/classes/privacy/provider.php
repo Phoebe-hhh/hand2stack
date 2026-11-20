@@ -41,6 +41,7 @@ class provider implements
             'sessionid' => 'privacy:metadata:session:sessionid',
             'status' => 'privacy:metadata:session:status',
             'rawtext' => 'privacy:metadata:session:rawtext',
+            'recognizer' => 'privacy:metadata:session:recognizer',
         ], 'privacy:metadata:session');
 
         $collection->add_database_table('local_hand2stack_event', [

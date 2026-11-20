@@ -51,7 +51,9 @@ try {
 
     $upload = \local_hand2stack\local\image_upload_validator::validate($_FILES['image'] ?? []);
 
-    $result = \local_hand2stack\ocr\recognizer_factory::get()->recognize_image(
+    // The backend of the quiz the session was opened from.
+    $recognizer = \local_hand2stack\ocr\recognizer_factory::saved($record->recognizer);
+    $result = $recognizer->recognize_image(
         $upload['filepath'],
         $upload['filename'],
         $upload['mimetype']
@@ -63,11 +65,13 @@ try {
     $record->rawtext = $result['raw_text'];
     $record->stack = $result['stack'];
     $record->resulttext = $result['freetext'];
+    $record->recognizer = $recognizer->name();
     $record->timemodified = time();
     $DB->update_record('local_hand2stack_sess', $record);
 
     echo json_encode([
         'success' => true,
+        'recognizer' => $recognizer->name(),
         'raw_latex' => $result['raw_latex'],
         'raw_asciimath' => $result['raw_asciimath'],
         'raw_text' => $result['raw_text'],

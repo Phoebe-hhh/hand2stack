@@ -159,7 +159,8 @@ define([
 
                 if (resultPanel._sourceObjectUrl) URL.revokeObjectURL(resultPanel._sourceObjectUrl);
                 resultPanel._sourceObjectUrl = sourceUrl;
-                resultPanel._hand2stackRecognition = {requestId, source, latencyMs: Date.now() - startedAt};
+                resultPanel._hand2stackRecognition = {requestId, source, latencyMs: Date.now() - startedAt,
+                    recognizer: result.recognizer || null};
                 updateResultPanel(resultPanel, result.raw_latex || '', result.raw_asciimath || '', stackResult,
                     answerBox, result.lines || [], result.freetext || result.raw_text || '', sourceUrl);
                 if (config.autofill) {
@@ -270,7 +271,8 @@ define([
                             if (resultVersion !== lastMobileResultVersion) {
                                 lastMobileResultVersion = resultVersion;
                                 mobilePanel._status.textContent = config.mobileuploadreceived || 'Successfully received mobile result. You can upload another photo with the same QR code.';
-                                resultPanel._hand2stackRecognition = {requestId, source: 'mobile', latencyMs: null};
+                                resultPanel._hand2stackRecognition = {requestId, source: 'mobile', latencyMs: null,
+                                    recognizer: result.recognizer || null};
                                 updateResultPanel(resultPanel, result.raw_latex || '', result.raw_asciimath || '', stackResult,
                                     answerBox, result.lines || [], result.freetext || result.raw_text || '');
                                 if (config.autofill) {

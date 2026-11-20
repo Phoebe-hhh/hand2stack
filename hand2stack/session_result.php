@@ -54,6 +54,7 @@ try {
         'raw_asciimath' => $record->rawascii,
         'raw_text' => $record->rawtext,
         'stack' => $record->stack,
+        'recognizer' => (string)$record->recognizer,
         'text' => $record->resulttext,
         'freetext' => $record->resulttext,
         'lines' => \local_hand2stack\layout\document_builder::build_document_lines(

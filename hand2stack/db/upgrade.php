@@ -188,5 +188,20 @@ function xmldb_local_hand2stack_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026102101, 'local', 'hand2stack');
     }
 
+    if ($oldversion < 2026112001) {
+        // Recognition backend chosen per quiz, and the one a mobile session uses.
+        $table = new xmldb_table('local_hand2stack_cm');
+        $field = new xmldb_field('recognizer', XMLDB_TYPE_CHAR, '20', null, null, null, null, 'identified');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        $table = new xmldb_table('local_hand2stack_sess');
+        $field = new xmldb_field('recognizer', XMLDB_TYPE_CHAR, '20', null, null, null, null, 'resulttext');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        upgrade_plugin_savepoint(true, 2026112001, 'local', 'hand2stack');
+    }
+
     return true;
 }

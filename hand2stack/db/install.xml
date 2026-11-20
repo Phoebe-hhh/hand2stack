@@ -14,6 +14,7 @@
         <FIELD NAME="rawtext" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
         <FIELD NAME="stack" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
         <FIELD NAME="resulttext" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="recognizer" TYPE="char" LENGTH="20" NOTNULL="false" SEQUENCE="false" COMMENT="Recognition backend chosen when the session was created"/>
         <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
         <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
         <FIELD NAME="expiresat" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
@@ -73,6 +74,7 @@
         <FIELD NAME="cmid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
         <FIELD NAME="inputmode" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="normal" SEQUENCE="false" COMMENT="normal, logonly or off"/>
         <FIELD NAME="identified" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="1 to record the user id with research events (everyday use)"/>
+        <FIELD NAME="recognizer" TYPE="char" LENGTH="20" NOTNULL="false" SEQUENCE="false" COMMENT="Recognition backend for this quiz; empty for the site default"/>
         <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
       </FIELDS>
       <KEYS>

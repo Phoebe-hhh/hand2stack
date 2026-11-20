@@ -16,6 +16,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 use local_hand2stack\local\input_mode;
+use local_hand2stack\ocr\recognizer_factory;
 
 /**
  * Add the Hand2STACK input mode and log identity to a quiz's settings page.
@@ -47,8 +48,24 @@ function local_hand2stack_coursemodule_standard_elements($formwrapper, $mform): 
         (int)input_mode::identified_for_cm((int)($current->coursemodule ?? 0)));
     $mform->hideIf('local_hand2stack_identified', 'local_hand2stack_inputmode', 'eq', input_mode::OFF);
 
+    $recognizers = ['' => get_string('recognizer_sitedefault', 'local_hand2stack',
+        recognizer_factory::choices()[recognizer_factory::site_choice()])] + recognizer_factory::choices();
+    $mform->addElement('select', 'local_hand2stack_recognizer', get_string('recognizer', 'local_hand2stack'), $recognizers);
+    $mform->addHelpButton('local_hand2stack_recognizer', 'recognizer', 'local_hand2stack');
+    $saved = input_mode::recognizer_for_cm((int)($current->coursemodule ?? 0));
+    $mform->setDefault('local_hand2stack_recognizer', recognizer_factory::is_known($saved) ? $saved : '');
+    $mform->hideIf('local_hand2stack_recognizer', 'local_hand2stack_inputmode', 'neq', input_mode::NORMAL);
+    $frozen = ['local_hand2stack_inputmode', 'local_hand2stack_identified', 'local_hand2stack_recognizer'];
+    if (recognizer_factory::site_forced()) {
+        // The administrator's choice applies; the quiz's own is kept for later.
+        $mform->hardFreeze('local_hand2stack_recognizer');
+        $mform->addElement('static', 'local_hand2stack_recognizer_forced', '',
+            get_string('recognizerforced', 'local_hand2stack',
+                recognizer_factory::choices()[recognizer_factory::site_choice()]));
+    }
+
     if (input_mode::is_locked((int)($current->instance ?? 0))) {
-        $mform->hardFreeze(['local_hand2stack_inputmode', 'local_hand2stack_identified']);
+        $mform->hardFreeze($frozen);
         $mform->addElement('static', 'local_hand2stack_inputmode_locked', '',
             get_string('inputmodelocked', 'local_hand2stack'));
     }
@@ -71,6 +88,12 @@ function local_hand2stack_coursemodule_edit_post_actions($data, $course) {
         input_mode::set_for_cm((int)$data->coursemodule, $mode);
         if (isset($data->local_hand2stack_identified)) {
             input_mode::set_identified_for_cm((int)$data->coursemodule, (bool)$data->local_hand2stack_identified);
+        }
+        // Not saved while the site forces its backend: the field is frozen then.
+        $recognizer = (string)($data->local_hand2stack_recognizer ?? '');
+        if (isset($data->local_hand2stack_recognizer) && !recognizer_factory::site_forced()
+                && ($recognizer === '' || recognizer_factory::is_known($recognizer))) {
+            input_mode::set_recognizer_for_cm((int)$data->coursemodule, $recognizer);
         }
     }
     return $data;

@@ -53,6 +53,7 @@ try {
         'rawtext' => '',
         'stack' => '',
         'resulttext' => '',
+        'recognizer' => \local_hand2stack\ocr\recognizer_factory::choice_for_request(),
         'timecreated' => $now,
         'timemodified' => $now,
         'expiresat' => $now + 10 * 60,

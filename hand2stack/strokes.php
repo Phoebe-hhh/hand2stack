@@ -42,13 +42,15 @@ try {
         throw new moodle_exception('invalidstrokes', 'local_hand2stack');
     }
 
-    $result = \local_hand2stack\ocr\recognizer_factory::get()->recognize_strokes(
+    $recognizer = \local_hand2stack\ocr\recognizer_factory::for_request();
+    $result = $recognizer->recognize_strokes(
         $strokes['x'] ?? [],
         $strokes['y'] ?? []
     );
 
     echo json_encode([
         'success' => true,
+        'recognizer' => $recognizer->name(),
         'raw_latex' => $result['raw_latex'],
         'raw_asciimath' => $result['raw_asciimath'],
         'raw_text' => $result['raw_text'],

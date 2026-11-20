@@ -34,7 +34,8 @@ try {
 
     $upload = \local_hand2stack\local\image_upload_validator::validate($_FILES['image'] ?? []);
 
-    $result = \local_hand2stack\ocr\recognizer_factory::get()->recognize_image(
+    $recognizer = \local_hand2stack\ocr\recognizer_factory::for_request();
+    $result = $recognizer->recognize_image(
         $upload['filepath'],
         $upload['filename'],
         $upload['mimetype']
@@ -42,6 +43,7 @@ try {
 
     echo json_encode([
         'success' => true,
+        'recognizer' => $recognizer->name(),
         'raw_latex' => $result['raw_latex'],
         'raw_asciimath' => $result['raw_asciimath'],
         'raw_text' => $result['raw_text'],

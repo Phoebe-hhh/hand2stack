@@ -83,3 +83,16 @@ test('Mathpix is asked not to keep learner images for training', () => {
     const optOuts = mathpix.match(/'metadata' => \['improve_mathpix' => false\]/g) || [];
     assert.equal(optOuts.length, 2, 'both the image and the strokes request opt out');
 });
+
+test('each recognition event names the backend that produced it', () => {
+    const resultView = fs.readFileSync(path.join(pluginRoot, 'amd/src/ui/result_view.js'), 'utf8');
+    assert.match(resultView, /recognizer: recognition\.recognizer \|\| null/);
+    for (const file of ['amd/src/ui/attach_button.js', 'amd/src/ui/handwriting_panel.js']) {
+        const source = fs.readFileSync(path.join(pluginRoot, file), 'utf8');
+        assert.match(source, /_hand2stackRecognition = \{[^}]*recognizer: result\.recognizer \|\| null\}/);
+    }
+    for (const file of ['recognize.php', 'strokes.php', 'mobile_upload.php']) {
+        const source = fs.readFileSync(path.join(pluginRoot, file), 'utf8');
+        assert.match(source, /'recognizer' => \$recognizer->name\(\)/);
+    }
+});
