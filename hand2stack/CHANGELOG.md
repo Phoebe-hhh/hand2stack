@@ -5,6 +5,8 @@ use the Moodle component name `local_hand2stack` and install in `local/hand2stac
 
 ## Unreleased
 
+- Recognition goes through a backend chosen in the plugin settings (**Recognition backend**). Mathpix is the only backend so far and the default, so a site that never visits the setting behaves as before. The Mathpix code moved from `ocr\mathpix_client` to `ocr\provider\mathpix`.
+
 ## 0.6.3-alpha - 2026-11-20
 
 - Research log: **Finish attempt…** no longer ends a question's trace. It only opens the quiz summary page, from which a learner can return and go on working; the trace was ended at the click (`task_finished`, `quiz_finish_triggered`), so work after returning counted no active time, was marked `revisit`, and the real submission added no `task_finished`. The click is still a `submit_triggered` with `submitterKind: "finish"`. A learner who returns gets one `submit_confirmed` with `returnedToAttempt: true` and no `feedback_observed`, so the next edit is not a `revision_started`. The task ends on the review page after the real submission (`quiz_finished`) or, failing that, by the server five minutes after it. `quiz_finish_triggered` is no longer written; earlier logs keep it.
