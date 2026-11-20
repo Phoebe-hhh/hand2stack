@@ -24,6 +24,9 @@ $string['mathpixappid_desc'] = 'The Mathpix application ID used by the Moodle pl
 
 $string['mathpixappkey'] = 'Mathpix App Key';
 $string['mathpixappkey_desc'] = 'The Mathpix application key. This is stored in Moodle settings and is never sent to the browser.';
+$string['recognizer'] = 'Recognition backend';
+$string['recognizer_desc'] = 'The service that turns learners\' handwriting and photos into mathematics. Every quiz on the site uses it. Do not change it while a study is running: learners would be recognised by different services within one study.';
+$string['recognizer_mathpix'] = 'Mathpix';
 
 $string['maxfilesize'] = 'Maximum image size';
 $string['maxfilesize_desc'] = 'Maximum upload image size in MB.';

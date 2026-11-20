@@ -29,6 +29,21 @@ if ($hassiteconfig) {
             1
         ));
 
+        // Each quiz then uses this backend; see recognizer_factory.
+        $settings->add(new admin_setting_configselect(
+            'local_hand2stack/recognizer',
+            get_string('recognizer', 'local_hand2stack'),
+            get_string('recognizer_desc', 'local_hand2stack'),
+            \local_hand2stack\ocr\recognizer_factory::DEFAULT,
+            \local_hand2stack\ocr\recognizer_factory::choices()
+        ));
+
+        $settings->add(new admin_setting_heading(
+            'local_hand2stack/mathpixheading',
+            get_string('recognizer_mathpix', 'local_hand2stack'),
+            ''
+        ));
+
         $settings->add(new admin_setting_configtext(
             'local_hand2stack/mathpixappid',
             get_string('mathpixappid', 'local_hand2stack'),

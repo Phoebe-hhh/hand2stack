@@ -7,21 +7,36 @@
 // (at your option) any later version.
 
 /**
- * Requests to the Mathpix text and strokes endpoints.
+ * Mathpix recognition: the text endpoint for images, the strokes endpoint for digital ink.
  *
  * @package    local_hand2stack
  * @copyright  2026 Phoebe Huang
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-namespace local_hand2stack\ocr;
+namespace local_hand2stack\ocr\provider;
+
+use local_hand2stack\ocr\recognizer;
+use local_hand2stack\ocr\response_parser;
 
 defined('MOODLE_INTERNAL') || die();
 
-final class mathpix_client {
+final class mathpix implements recognizer {
+    public const NAME = 'mathpix';
+
+    public function name(): string {
+        return self::NAME;
+    }
+
+    /** Configured when both the App ID and the App Key are set. */
+    public static function is_configured(): bool {
+        return trim((string)get_config('local_hand2stack', 'mathpixappid')) !== ''
+            && trim((string)get_config('local_hand2stack', 'mathpixappkey')) !== '';
+    }
+
     private const ENDPOINT = 'https://api.mathpix.com/v3/text';
     private const STROKES_ENDPOINT = 'https://api.mathpix.com/v3/strokes';
 
-    public static function recognize(string $filepath, string $filename, string $mimetype): array {
+    public function recognize_image(string $filepath, string $filename, string $mimetype): array {
         $appid = trim((string)get_config('local_hand2stack', 'mathpixappid'));
         $appkey = trim((string)get_config('local_hand2stack', 'mathpixappkey'));
 
@@ -63,7 +78,7 @@ final class mathpix_client {
     }
 
     /** Recognize browser-captured digital ink without exposing Mathpix credentials. */
-    public static function recognize_strokes(array $x, array $y): array {
+    public function recognize_strokes(array $x, array $y): array {
         self::validate_strokes($x, $y);
 
         $appid = trim((string)get_config('local_hand2stack', 'mathpixappid'));
