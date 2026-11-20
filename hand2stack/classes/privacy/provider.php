@@ -34,6 +34,11 @@ class provider implements
             'strokes' => 'privacy:metadata:claude:strokes',
         ], 'privacy:metadata:claude');
 
+        $collection->add_external_location_link('deepseek', [
+            'image' => 'privacy:metadata:deepseek:image',
+            'strokes' => 'privacy:metadata:deepseek:strokes',
+        ], 'privacy:metadata:deepseek');
+
         $collection->add_database_table('local_hand2stack_sess', [
             'userid' => 'privacy:metadata:session:userid',
             'rawlatex' => 'privacy:metadata:session:rawlatex',

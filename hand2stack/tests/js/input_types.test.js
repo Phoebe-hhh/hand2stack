@@ -103,3 +103,10 @@ test('Claude requests also go through Moodle\'s HTTP client', () => {
     assert.match(claude, /new \\curl\(\)/);
     assert.match(claude, /'x-api-key: ' \. \$apikey/);
 });
+
+test('DeepSeek requests also go through Moodle\'s HTTP client', () => {
+    const deepseek = fs.readFileSync(path.join(pluginRoot, 'classes/ocr/provider/deepseek.php'), 'utf8');
+    assert.doesNotMatch(deepseek, /curl_init\(/);
+    assert.match(deepseek, /new \\curl\(\)/);
+    assert.match(deepseek, /'Authorization: Bearer ' \. \$apikey/);
+});

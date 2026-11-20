@@ -35,6 +35,7 @@ namespace local_hand2stack\ocr\provider;
 use local_hand2stack\ocr\recognizer;
 use local_hand2stack\ocr\response_parser;
 use local_hand2stack\ocr\stroke_renderer;
+use local_hand2stack\ocr\transcription_prompt;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -61,23 +62,6 @@ final class claude implements recognizer {
         'claude-fable-5-2', 'claude-fable-5-1'];
 
     private const FALLBACK_BETA = 'server-side-fallback-2026-07-01';
-
-    /**
-     * Transcribe, never correct: the plugin assesses what the learner wrote.
-     * The format is the one Mathpix's text field uses, which document_builder reads.
-     */
-    private const SYSTEM_PROMPT = <<<'PROMPT'
-You transcribe a learner's handwritten or photographed mathematics for an online assessment system. The transcription is graded, so it must record exactly what the learner wrote.
-
-Rules:
-- Transcribe only. Never correct, complete, simplify, reorder or solve anything. If the learner made a mistake, transcribe the mistake. If a step is missing, leave it missing.
-- Keep the learner's layout: one line of output for each written line, in reading order. Keep prose words as written, including spelling mistakes.
-- Write mathematics as LaTeX. Inside a line of prose, wrap it in single dollar signs: $x+1$. A line that is only mathematics goes on its own between \[ and \], each delimiter on its own line. Several consecutive lines of working (for example a chain of equalities) go in one \[ \begin{aligned} ... \end{aligned} \] block, one written line per row, rows separated by \\.
-- Write implicit multiplication as the learner wrote it (2x, not 2 \cdot x). Use \frac, \sqrt, ^{}, _{} and standard function names (\sin, \log, \ln).
-- Write a symbol you cannot read as \square. Do not guess a missing or unreadable part.
-- Ignore crossed-out writing, doodles and the page background.
-- If there is no mathematics or writing at all, return an empty text.
-PROMPT;
 
     public function name(): string {
         return self::NAME;
@@ -115,7 +99,7 @@ PROMPT;
         $body = [
             'model' => $model,
             'max_tokens' => 16000,
-            'system' => self::SYSTEM_PROMPT,
+            'system' => transcription_prompt::SYSTEM,
             'output_config' => [
                 // Set explicitly: Claude Opus 5.5's default is medium, other models' high.
                 'effort' => in_array($effort, self::EFFORTS, true) ? $effort : self::DEFAULT_EFFORT,

@@ -108,6 +108,35 @@ if ($hassiteconfig) {
         ));
 
         $settings->add(new admin_setting_heading(
+            'local_hand2stack/deepseekheading',
+            get_string('recognizer_deepseek', 'local_hand2stack'),
+            get_string('deepseekheading_desc', 'local_hand2stack')
+        ));
+
+        $settings->add(new admin_setting_configpasswordunmask(
+            'local_hand2stack/deepseekapikey',
+            get_string('deepseekapikey', 'local_hand2stack'),
+            get_string('deepseekapikey_desc', 'local_hand2stack'),
+            ''
+        ));
+
+        $settings->add(new admin_setting_configtext(
+            'local_hand2stack/deepseekmodel',
+            get_string('deepseekmodel', 'local_hand2stack'),
+            get_string('deepseekmodel_desc', 'local_hand2stack'),
+            \local_hand2stack\ocr\provider\deepseek::DEFAULT_MODEL,
+            PARAM_ALPHANUMEXT
+        ));
+
+        $settings->add(new admin_setting_configtext(
+            'local_hand2stack/deepseektimeout',
+            get_string('deepseektimeout', 'local_hand2stack'),
+            get_string('deepseektimeout_desc', 'local_hand2stack'),
+            \local_hand2stack\ocr\provider\deepseek::DEFAULT_TIMEOUT,
+            PARAM_INT
+        ));
+
+        $settings->add(new admin_setting_heading(
             'local_hand2stack/generalheading',
             get_string('generalheading', 'local_hand2stack'),
             ''
