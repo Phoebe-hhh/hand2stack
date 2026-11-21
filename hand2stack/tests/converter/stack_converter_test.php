@@ -430,7 +430,8 @@ final class stack_converter_test extends \advanced_testcase {
     /** A thin space is a space: two numbers it separates are not joined into one. */
     public function test_a_thin_space_between_numbers_is_not_removed(): void {
         $this->assertNotSame('23', stack_converter::normalize('2\\,3'));
-        $this->assertSame(stack_converter::normalize('2 3'), stack_converter::normalize('2\\,3'));
+        // Kept as OCR wrote it, as "2 3" is, for STACK to reject.
+        $this->assertSame('2\\,3', stack_converter::normalize('2\\,3'));
         $this->assertNotSame('1000', stack_converter::normalize('1\\,000'));
         // Where it only separates, it still disappears.
         $this->assertSame('int(f(x),x,0,1)', stack_converter::normalize('\\int_0^1 f(x)\\,dx'));
