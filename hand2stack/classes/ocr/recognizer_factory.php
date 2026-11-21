@@ -55,6 +55,23 @@ final class recognizer_factory {
         return $choices;
     }
 
+    /**
+     * The backends a teacher can pick for a quiz: those with credentials, so a
+     * quiz cannot end up with one that fails every request. A quiz's saved
+     * choice stays listed, marked, if its key has since been removed.
+     */
+    public static function quiz_choices(string $saved = ''): array {
+        $choices = [];
+        foreach (self::choices() as $name => $label) {
+            if (self::PROVIDERS[$name]::is_configured()) {
+                $choices[$name] = $label;
+            } else if ($name === $saved) {
+                $choices[$name] = get_string('recognizer_notconfigured', 'local_hand2stack', $label);
+            }
+        }
+        return $choices;
+    }
+
     /** The site's chosen backend name; an unknown or empty value means the default. */
     public static function site_choice(): string {
         $name = (string)get_config('local_hand2stack', 'recognizer');

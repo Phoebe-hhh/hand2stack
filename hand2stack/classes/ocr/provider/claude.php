@@ -19,8 +19,9 @@
  * Claude reads the image and returns a transcription in Mathpix's text
  * format (prose with `$...$` and `\[...\]` maths), so the review rows, the
  * Free-text working and the STACK conversion are the same as for Mathpix.
- * Claude returns no AsciiMath: every formula takes the conservative LaTeX
- * path, which keeps ambiguous notation such as p(x) for the learner to decide.
+ * Claude also lists each formula's AsciiMath, which only the Free-text working
+ * uses; the algebraic review rows take the conservative LaTeX path, which keeps
+ * ambiguous notation such as p(x) for the learner to decide.
  *
  * Requests go through Moodle's HTTP client rather than the Anthropic PHP SDK,
  * so the site's proxy and HTTP security settings apply, as they do for Mathpix,

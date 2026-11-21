@@ -145,6 +145,21 @@ final class claude_test extends \advanced_testcase {
         $this->assertStringNotContainsString('x!=-1', $result['freetext']);
     }
 
+    public function test_prose_without_formulas_stays_prose(): void {
+        $result = response_parser::from_transcription('I could not solve it', []);
+        $this->assertSame('', $result['raw_latex']);
+        $this->assertSame('', $result['stack']);
+        $this->assertStringNotContainsString('*', $result['freetext']);
+        foreach ($result['lines'] as $line) {
+            $this->assertSame('', $line['stack']);
+        }
+    }
+
+    public function test_the_first_formula_is_the_raw_latex(): void {
+        $result = response_parser::from_transcription("So \$x \\neq -1\$\nthen \$y=2\$", []);
+        $this->assertSame('x \\neq -1', $result['raw_latex']);
+    }
+
     public function test_a_malformed_formula_entry_is_dropped(): void {
         $answer = \local_hand2stack\ocr\transcription_prompt::read_answer(json_encode([
             'text' => '$x=1$',

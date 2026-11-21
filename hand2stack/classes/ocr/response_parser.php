@@ -90,7 +90,7 @@ final class response_parser {
      */
     public static function from_transcription(string $text, array $formulas): array {
         $text = trim($text);
-        $rawlatex = self::extract_latex(['text' => $text]);
+        $rawlatex = self::first_formula($text, $formulas);
         $lines = document_builder::build_document_lines($text, $rawlatex, []);
         $stack = self::recommended_stack($lines);
         if ($stack === '') {
@@ -106,6 +106,25 @@ final class response_parser {
             'text' => $stack,
             'lines' => $lines,
         ];
+    }
+
+    /**
+     * The LaTeX Mathpix would put under `data`: the first formula in the text,
+     * else the first one the backend listed. Prose alone has none, so it stays
+     * prose instead of becoming a product of letters.
+     */
+    private static function first_formula(string $text, array $formulas): string {
+        foreach (document_builder::document_segments($text) as [$type, $value]) {
+            if ($type !== 'text' && trim($value) !== '') {
+                return self::extract_latex(['text' => $value]);
+            }
+        }
+        foreach ($formulas as $formula) {
+            if (trim($formula[0]) !== '') {
+                return self::extract_latex(['text' => $formula[0]]);
+            }
+        }
+        return '';
     }
 
     /**

@@ -30,6 +30,20 @@ use local_hand2stack\ocr\recognizer_factory;
  * @covers     \local_hand2stack\ocr\recognizer_factory
  */
 final class recognizer_factory_test extends \advanced_testcase {
+    public function test_a_quiz_lists_only_backends_with_a_key(): void {
+        $this->resetAfterTest();
+        set_config('mathpixappid', 'id', 'local_hand2stack');
+        set_config('mathpixappkey', 'key', 'local_hand2stack');
+        set_config('claudeapikey', 'sk-test', 'local_hand2stack');
+        set_config('deepseekapikey', '', 'local_hand2stack');
+
+        $this->assertSame(['mathpix', 'claude'], array_keys(recognizer_factory::quiz_choices()));
+        // A quiz that saved DeepSeek before its key was removed still shows it, marked.
+        $choices = recognizer_factory::quiz_choices('deepseek');
+        $this->assertSame(['mathpix', 'claude', 'deepseek'], array_keys($choices));
+        $this->assertStringContainsString('not configured', $choices['deepseek']);
+    }
+
     public function test_a_site_that_never_chose_uses_mathpix(): void {
         $this->resetAfterTest();
         unset_config('recognizer', 'local_hand2stack');
