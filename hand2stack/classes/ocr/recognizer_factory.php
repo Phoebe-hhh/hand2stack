@@ -39,6 +39,12 @@ defined('MOODLE_INTERNAL') || die();
 final class recognizer_factory {
     public const DEFAULT = mathpix::NAME;
 
+    /**
+     * What a model ID setting accepts: letters, digits and . _ - : / @, so
+     * an ID such as deepseek-v3.2 is kept rather than cleaned to deepseek-v32.
+     */
+    public const MODEL_ID_PARAM = '/^[A-Za-z0-9._:\/@-]*$/';
+
     /** Every backend, by the name stored in the setting. */
     private const PROVIDERS = [
         mathpix::NAME => mathpix::class,

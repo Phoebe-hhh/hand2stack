@@ -30,6 +30,16 @@ use local_hand2stack\ocr\recognizer_factory;
  * @covers     \local_hand2stack\ocr\recognizer_factory
  */
 final class recognizer_factory_test extends \advanced_testcase {
+    public function test_a_model_id_keeps_its_dots(): void {
+        global $CFG;
+        require_once($CFG->libdir . '/adminlib.php');
+        $setting = new \admin_setting_configtext('local_hand2stack/claudemodel', '', '', '',
+            recognizer_factory::MODEL_ID_PARAM);
+        $this->assertTrue($setting->validate('deepseek-v3.2'));
+        $this->assertTrue($setting->validate('claude-opus-5-5'));
+        $this->assertNotTrue($setting->validate('model; rm -rf'));
+    }
+
     public function test_a_quiz_lists_only_backends_with_a_key(): void {
         $this->resetAfterTest();
         set_config('mathpixappid', 'id', 'local_hand2stack');

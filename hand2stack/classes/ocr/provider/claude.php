@@ -132,6 +132,10 @@ final class claude implements recognizer {
         if ($apikey === '') {
             throw new \moodle_exception('missingclaudecredentials', 'local_hand2stack');
         }
+        // Moodle's \curl needs the PHP extension; say so, as Mathpix does.
+        if (!function_exists('curl_init')) {
+            throw new \moodle_exception('curlrequired', 'local_hand2stack');
+        }
         if (!in_array($mimetype, ['image/png', 'image/jpeg', 'image/gif', 'image/webp'], true)) {
             throw new \moodle_exception('invaliduploadedfile', 'local_hand2stack');
         }
@@ -199,10 +203,13 @@ final class claude implements recognizer {
         require_once($CFG->libdir . '/filelib.php');
 
         $timeout = (int)get_config('local_hand2stack', 'claudetimeout');
+        $timeout = $timeout > 0 ? $timeout : self::DEFAULT_TIMEOUT;
+        // An LLM can take longer than PHP's time limit where waiting counts.
+        \core_php_time_limit::raise($timeout + 30);
         $curl = new \curl();
         $curl->setHeader($headers);
         $body = $curl->post(self::ENDPOINT, $payload,
-            ['CURLOPT_TIMEOUT' => $timeout > 0 ? $timeout : self::DEFAULT_TIMEOUT]);
+            ['CURLOPT_TIMEOUT' => $timeout]);
         $errno = (int)$curl->get_errno();
         $status = (int)($curl->get_info()['http_code'] ?? 0);
         $error = $errno !== 0 ? (string)$curl->error : ($status === 0 ? (string)$body : '');

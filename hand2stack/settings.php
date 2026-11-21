@@ -78,7 +78,7 @@ if ($hassiteconfig) {
             get_string('claudemodel', 'local_hand2stack'),
             get_string('claudemodel_desc', 'local_hand2stack'),
             \local_hand2stack\ocr\provider\claude::DEFAULT_MODEL,
-            PARAM_ALPHANUMEXT
+            \local_hand2stack\ocr\recognizer_factory::MODEL_ID_PARAM
         ));
 
         $efforts = [];
@@ -113,7 +113,7 @@ if ($hassiteconfig) {
             get_string('deepseekmodel', 'local_hand2stack'),
             get_string('deepseekmodel_desc', 'local_hand2stack'),
             \local_hand2stack\ocr\provider\deepseek::DEFAULT_MODEL,
-            PARAM_ALPHANUMEXT
+            \local_hand2stack\ocr\recognizer_factory::MODEL_ID_PARAM
         ));
 
         $settings->add(new admin_setting_configtext(
