@@ -110,3 +110,22 @@ test('DeepSeek requests also go through Moodle\'s HTTP client', () => {
     assert.match(deepseek, /new \\curl\(\)/);
     assert.match(deepseek, /'Authorization: Bearer ' \. \$apikey/);
 });
+
+test('every error a recognition backend can raise reaches the learner, not a generic failure', () => {
+    // api_response replaces any code missing from SAFE_ERROR_CODES with "requestfailed".
+    const apiResponse = fs.readFileSync(path.join(pluginRoot, 'classes/local/api_response.php'), 'utf8');
+    const safe = apiResponse.match(/SAFE_ERROR_CODES = \[([\s\S]*?)\];/)[1];
+    const ocrDir = path.join(pluginRoot, 'classes/ocr');
+    const files = fs.readdirSync(ocrDir).filter(name => name.endsWith('.php')).map(name => path.join(ocrDir, name))
+        .concat(fs.readdirSync(path.join(ocrDir, 'provider')).map(name => path.join(ocrDir, 'provider', name)));
+    const codes = new Set();
+    for (const file of files) {
+        for (const match of fs.readFileSync(file, 'utf8').matchAll(/moodle_exception\('([a-z]+)', 'local_hand2stack'/g)) {
+            codes.add(match[1]);
+        }
+    }
+    assert.ok(codes.has('clauderefused') && codes.has('deepseekrefused') && codes.has('gdrequired'));
+    for (const code of codes) {
+        assert.match(safe, new RegExp(`'${code}'`), `${code} is not in SAFE_ERROR_CODES`);
+    }
+});

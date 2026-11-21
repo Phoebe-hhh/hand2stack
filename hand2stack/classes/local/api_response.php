@@ -20,6 +20,10 @@ final class api_response {
         'mathpixinvalidresponse', 'pluginnotenabled', 'mobilenotenabled', 'sessionexpired',
         'invalidstrokes', 'emptylatex', 'invalidstackexpression', 'stackvalidationunavailable',
         'ratelimitexceeded', 'invalidevents',
+        // Claude and DeepSeek backends, and drawing strokes for them.
+        'missingclaudecredentials', 'clauderequestfailed', 'claudeinvalidresponse', 'clauderefused',
+        'missingdeepseekcredentials', 'deepseekrequestfailed', 'deepseekinvalidresponse', 'deepseekrefused',
+        'gdrequired',
     ];
 
     /**
@@ -59,6 +63,9 @@ final class api_response {
         if (in_array($errorcode, [
             'missingmathpixcredentials', 'curlrequired', 'imagevalidationunavailable',
             'stackvalidationunavailable', 'mathpixrequestfailed', 'mathpixinvalidresponse',
+            'missingclaudecredentials', 'clauderequestfailed', 'claudeinvalidresponse',
+            'missingdeepseekcredentials', 'deepseekrequestfailed', 'deepseekinvalidresponse',
+            'gdrequired',
         ], true)) {
             return 503;
         }
