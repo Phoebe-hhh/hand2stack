@@ -246,7 +246,7 @@ final class document_builder {
     }
 
     /** The next pair whose LaTeX is this formula's, or no ASCII fallback. */
-    private static function matching_ascii(string $latex, array $pairs, int &$next): string {
+    public static function matching_ascii(string $latex, array $pairs, int &$next): string {
         $wanted = preg_replace('/\s+/', '', trim($latex));
         for ($i = $next, $count = count($pairs); $i < $count; $i++) {
             if (!is_array($pairs[$i]) || !isset($pairs[$i][0], $pairs[$i][1])) {

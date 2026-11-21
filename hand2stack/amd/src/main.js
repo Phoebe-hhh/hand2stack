@@ -90,13 +90,20 @@ define([
             return;
         }
         const keys = Object.keys(stringKeys);
+        const use = (key, value) => {
+            if (typeof value === 'string' && value !== '') config[key] = value;
+        };
         require(['core/str'], Str => {
             Promise.resolve(Str.get_strings(keys.map(key => ({key: stringKeys[key], component: 'local_hand2stack'}))))
-                .then(values => keys.forEach((key, index) => {
-                    if (typeof values[index] === 'string' && values[index] !== '') config[key] = values[index];
-                }))
-                .catch(error => window.console.warn('[hand2stack] could not load interface strings:', error))
-                .then(resolve);
+                .then(values => keys.forEach((key, index) => use(key, values[index])))
+                // get_strings fails as a whole when one string fails. Load them
+                // one by one, so only a missing one keeps its English default.
+                .catch(error => {
+                    window.console.warn('[hand2stack] could not load interface strings together:', error);
+                    return Promise.all(keys.map(key => Promise.resolve(Str.get_string(stringKeys[key], 'local_hand2stack'))
+                        .then(value => use(key, value), () => undefined)));
+                })
+                .then(resolve, resolve);
         }, resolve);
     });
 
@@ -113,7 +120,7 @@ define([
             pluginUrl('session_result.php')
         );
         config.sesskey = config.sesskey || (window.M && M.cfg && M.cfg.sesskey) || '';
-        loadStrings().then(run);
+        loadStrings().then(run).catch(error => window.console.error('[hand2stack] could not start:', error));
     };
 
     return {init};

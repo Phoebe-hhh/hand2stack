@@ -267,7 +267,7 @@ test('Insert puts in exactly the converted value, whatever the box hint', () => 
     // The learner checks what Insert inserts; a hint such as "x=" never reshapes it.
     assert.equal(source.includes('stripOwnAnchor'), false);
     assert.match(source, /setAnswerValue\(answerBox, stackValue\);/);
-    assert.match(source, /const updateSelectedPreview = \(\) => \{\s*panel\._stackTextarea\.value = stackValueForLine\(resultLines\[selectedIndex\]\);/);
+    assert.match(source, /const updateSelectedPreview = \(\) => \{\s*const line = resultLines\[selectedIndex\];\s*const value = stackValueForLine\(line\);\s*panel\._stackTextarea\.value = value;/);
 });
 
 test('a clicked formula part is what Insert inserts, as a dragged one is', () => {

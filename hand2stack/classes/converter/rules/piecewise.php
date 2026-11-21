@@ -64,7 +64,10 @@ final class piecewise {
             // "x+y &= 3" or "x &\\geq 0" aligns equations at their relation:
             // the cell after & continues the row, it is no condition.
             if (preg_match('/^(?:=|<|>|\\\\(?:leq?|geq?|neq?|leqslant|geqslant)(?![A-Za-z])|≤|≥|≠)/u', $condition)) {
-                return '';
+                // The same system written \\left\\{\\begin{array} is a list of
+                // equations; cases means the same, so convert it that way.
+                return $match[1] === 'cases' ? (string)stack_converter::normalize(str_replace($match[0],
+                    '\\left\\{\\begin{array}{ll}' . $match[2] . '\\end{array}\\right.', $input)) : '';
             }
             if ($expression !== '') {
                 $branches[] = [

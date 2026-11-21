@@ -78,13 +78,13 @@ final class hook_callbacks {
         // the endpoint URLs are derived from M.cfg.wwwroot in the browser.
         $PAGE->requires->strings_for_js([
             'uploadbtn', 'mobileuploadbtn', 'camerabtn', 'uploading', 'recognizefailed', 'recognizedresults',
-            'selectanswer', 'recognizedworking', 'selectpart', 'recommendedanswer', 'approximation', 'edited',
-            'restoreocr', 'stackpreview', 'convertedstack', 'freetextpreview', 'originalwork', 'confirmrecognition',
+            'selectanswer', 'recognizedworking', 'selectpart', 'recommendedanswer', 'edited',
+            'restoreocr', 'stackpreview', 'convertedstack', 'originalwork', 'confirmrecognition',
             'freetextworkflow', 'recognizedfullanswer', 'freetexthelp', 'editedhighlighthelp', 'directsubmithelp',
             'zoomin', 'zoomout', 'resetzoom', 'dragimage', 'insertanswer', 'rawlatex', 'recognizedformat',
-            'asciimath', 'asciiunavailable', 'lineprefix', 'creatingmobilesession', 'waitingmobileupload',
+            'asciimath', 'lineprefix', 'creatingmobilesession', 'waitingmobileupload',
             'textline', 'mobilescantip', 'mobilesessionnotcreated', 'mobileuploadreceived', 'mobileuploadexpired',
-            'mobileuploadtimeout', 'mobilesessionfailed', 'partialselectionfailed', 'conversioninprogress',
+            'mobileuploadtimeout', 'mobilesessionfailed', 'conversioninprogress',
             'pollingfailed', 'handwritebtn', 'handwriteinstructions', 'resizehandwriting', 'draw', 'eraser',
             'extractedfromworking', 'anchornotfound', 'filledfromlastline', 'anchorconvertfailed',
             'fallbackconvertfailed', 'pensize', 'penthin', 'penmedium', 'penthick', 'undo', 'clear',

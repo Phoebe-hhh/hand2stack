@@ -70,6 +70,7 @@ final class line_builder {
         }
 
         $lines = [];
+        $sources = [];
         foreach ($parts as $part) {
             $piecewise = piecewise_rows::parse($part);
             if ($piecewise !== null) {
@@ -89,6 +90,7 @@ final class line_builder {
             }
             // "1.5x=3" starts with a decimal and "3.x" with a product, not the item number "1.".
             $number = preg_match('/^\s*&?\s*(\d+)\s*(?:\.(?=[\s&]|\\\\)|\))\s*/', $part, $match) ? $match[1] : null;
+            $source = $part;
             $part = self::clean_line_latex($part);
 
             $math = math_extractor::extract($part);
@@ -96,6 +98,7 @@ final class line_builder {
             if ($number !== null && $multiline !== null) {
                 $line['itemnumber'] = $number;
             }
+            $sources[count($lines)] = [$source, $number];
             $lines[] = $line;
         }
 
@@ -103,7 +106,7 @@ final class line_builder {
         // Mathpix's LaTeX and AsciiMath sometimes split the same block into a
         // different number of rows. Positional pairing is safe only when both
         // sides agree; otherwise keep every row's LaTeX-derived STACK value.
-        if ($asciirows && count($asciirows) === count($lines)) {
+        if ($asciirows && count($asciirows) === count($lines) && self::rows_agree($lines, $sources, $asciirows)) {
             foreach ($lines as $index => &$line) {
                 // The ASCII tab is the OCR value itself. The separately computed
                 // stack value remains the fallback until this AsciiMath is validated.
@@ -113,6 +116,28 @@ final class line_builder {
             unset($line);
         }
         return $lines;
+    }
+
+    /**
+     * Whether each AsciiMath row is plausibly the same row as the LaTeX one:
+     * the same digits in the same order. Equal row counts alone can pair a
+     * row with its neighbour's AsciiMath when both sides split differently.
+     * An item number ("1.") may be on one side only.
+     */
+    private static function rows_agree(array $lines, array $sources, array $asciirows): bool {
+        $digits = static function(string $value): string {
+            return preg_replace('/\D+/', '', $value);
+        };
+        foreach ($lines as $index => $line) {
+            [$source, $number] = $sources[$index] ?? [(string)($line['latex'] ?? ''), null];
+            $ascii = $digits($asciirows[$index]);
+            $latex = $digits($source);
+            if ($ascii !== $latex && ($number === null
+                    || ($ascii !== substr($latex, strlen($number)) && $digits(preg_replace('/^\s*\d+[.)]\s*/', '', $asciirows[$index])) !== $latex))) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** The text endpoint may prepend the uploaded filename as a header row. */

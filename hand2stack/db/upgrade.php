@@ -208,5 +208,33 @@ function xmldb_local_hand2stack_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026112002, 'local', 'hand2stack');
     }
 
+    if ($oldversion < 2026112100) {
+        // A mobile session keeps the review rows its upload computed, with
+        // Mathpix's AsciiMath for each formula, instead of recomputing them
+        // without it when the page polls.
+        $table = new xmldb_table('local_hand2stack_sess');
+        $field = new xmldb_field('lines', XMLDB_TYPE_TEXT, null, null, null, null, null, 'resulttext');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        upgrade_plugin_savepoint(true, 2026112100, 'local', 'hand2stack');
+    }
+
+    if ($oldversion < 2026112101) {
+        // A site that upgraded to 2026112100 from main skipped the backend
+        // columns of 2026112001, which are numbered below it.
+        $table = new xmldb_table('local_hand2stack_cm');
+        $field = new xmldb_field('recognizer', XMLDB_TYPE_CHAR, '20', null, null, null, null, 'identified');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        $table = new xmldb_table('local_hand2stack_sess');
+        $field = new xmldb_field('recognizer', XMLDB_TYPE_CHAR, '20', null, null, null, null, 'lines');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        upgrade_plugin_savepoint(true, 2026112101, 'local', 'hand2stack');
+    }
+
     return true;
 }

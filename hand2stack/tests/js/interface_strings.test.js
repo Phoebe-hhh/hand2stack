@@ -83,6 +83,21 @@ test('the page still starts, in English, when the strings cannot be loaded', asy
     }
 });
 
+test('one string that fails to load leaves the others translated', async () => {
+    const {init, started} = loadMain(browser({
+        require: (names, loaded) => loaded({
+            get_strings: () => Promise.reject(new Error('one key is missing')),
+            get_string: key => (key === 'uploadbtn' ? Promise.reject(new Error('missing')) : Promise.resolve('ja:' + key)),
+        }),
+    }));
+    init({});
+    await settle();
+    await settle();
+    assert.equal(started.length, 1);
+    assert.equal(started[0].uploadbtn, 'Upload math image');
+    assert.equal(started[0].mobilebtn, 'ja:mobileuploadbtn');
+});
+
 test('every preloaded language string exists in both language packs', () => {
     const hook = fs.readFileSync(path.resolve(root, '../../classes/local/hook_callbacks.php'), 'utf8');
     const preloaded = /strings_for_js\(\[([\s\S]*?)\]/.exec(hook)[1].match(/'(\w+)'/g).map(key => key.slice(1, -1));

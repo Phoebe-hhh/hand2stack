@@ -148,15 +148,25 @@ define([
             }
             return line._hand2stackTracker;
         };
+        // Insert validates Mathpix's AsciiMath and every edit on the server.
+        // Until that value is known the box shows none, so it never shows a
+        // value that Insert would not insert.
+        const needsValidation = line => Boolean(line && line.ascii && (line.asciiFromMathpix || line.edited));
         const stackValueForLine = line => {
             if (!line) return stackResult || '';
             if (line._validatedAscii === line.ascii && line._validatedStack) return line._validatedStack;
+            if (needsValidation(line)) return '';
             if (!line.edited && line.stack) return line.stack;
             return clientSideStackFallback(line.ascii) || line.ascii || line.stack || '';
         };
         // The Converted for STACK box shows exactly what Insert inserts.
         const updateSelectedPreview = () => {
-            panel._stackTextarea.value = stackValueForLine(resultLines[selectedIndex]);
+            const line = resultLines[selectedIndex];
+            const value = stackValueForLine(line);
+            panel._stackTextarea.value = value;
+            panel._stackTextarea.placeholder = value !== '' || !needsValidation(line) ? ''
+                : line._failedAscii === line.ascii ? (config.recognizefailed || 'Conversion failed.')
+                : (config.conversioninprogress || 'Converting and validating...');
         };
         const validationGeneration = (panel._lineValidationGeneration || 0) + 1;
         panel._lineValidationGeneration = validationGeneration;
@@ -179,6 +189,15 @@ define([
                     }
                 }
                 return stack;
+            }, error => {
+                // The box says the conversion failed; Insert reports the reason.
+                if (panel._lineValidationGeneration === validationGeneration && line.ascii === ascii) {
+                    line._failedAscii = ascii;
+                    if (resultLines[selectedIndex] === line && !panel._partialSelection) {
+                        updateSelectedPreview();
+                    }
+                }
+                throw error;
             }).finally(() => {
                 if (line._validatingAscii === ascii) {
                     line._validatingAscii = '';
@@ -190,7 +209,7 @@ define([
         const {renderFormatRows, selectFormat} = createFormatRows({
             panel, answerBox, resultLines, getSelectedIndex: () => selectedIndex, lineTracker, logOptions,
             syncDiagnosticProcess, refreshCandidateLine: index => refreshCandidateLine(index), updateSelectedPreview,
-            clearRequestStatus: () => setRequestStatus(panel)
+            clearRequestStatus: () => setRequestStatus(panel), needsValidation, validateLine: validateAsciiLine
         });
         panel._asciiTab.disabled = false;
         panel._asciiTab.title = '';
@@ -417,7 +436,7 @@ define([
         };
 
         const selected = resultLines[defaultIndex];
-        panel._stackTextarea.value = selected ? (selected.stack || selected.math || '') : (stackResult || '');
+        panel._stackTextarea.value = selected ? stackValueForLine(selected) : (stackResult || '');
         selectFormat('ascii');
         // Resolve the real Insert value while the learner reviews the panel.
         // A LaTeX-derived fallback is already STACK and must not go through the
