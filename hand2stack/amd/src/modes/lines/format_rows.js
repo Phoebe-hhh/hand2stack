@@ -17,18 +17,17 @@
 define([
     'local_hand2stack/config',
     'local_hand2stack/core/research',
-    'local_hand2stack/core/api',
     'local_hand2stack/core/math_text',
     'local_hand2stack/ui/change_highlighter'
-], function(Config, Research, Api, MathText, ChangeHighlighter) {
+], function(Config, Research, MathText, ChangeHighlighter) {
     const {config} = Config;
     const {research} = Research;
-    const {postAscii} = Api;
     const {asciiToLatexPreview} = MathText;
     const {createChangeHighlighter} = ChangeHighlighter;
 
     const createFormatRows = ({panel, answerBox, resultLines, getSelectedIndex, lineTracker, logOptions,
-            syncDiagnosticProcess, refreshCandidateLine, updateSelectedPreview, clearRequestStatus}) => {
+            syncDiagnosticProcess, refreshCandidateLine, updateSelectedPreview, clearRequestStatus,
+            needsValidation, validateLine}) => {
         let selectedFormat = 'ascii';
         const renderFormatRows = () => {
             panel._formatRows.innerHTML = '';
@@ -128,6 +127,7 @@ define([
                 line.edited = false;
                 line._validatedAscii = '';
                 line._validatedStack = '';
+                line._failedAscii = '';
                 field.value = line.ascii;
                 field.style.background = '#fff';
                 fieldHighlighter.reset(line.ascii);
@@ -150,6 +150,12 @@ define([
                 updateEditedControls();
                 refreshCandidateLine(index);
                 updateSelectedPreview();
+                // The restored AsciiMath is validated again, as Insert will.
+                if (needsValidation(line)) {
+                    validateLine(line).then(() => syncDiagnosticProcess()).catch(() => {
+                        // Insert reports the reason.
+                    });
+                }
                 field.focus();
             });
             heading.append(label);
@@ -169,6 +175,7 @@ define([
                     line.edited = line.ascii !== line.originalAscii;
                     line._validatedAscii = '';
                     line._validatedStack = '';
+                    line._failedAscii = '';
                     syncDiagnosticProcess();
                     field.style.background = '#fff';
                     updateEditedControls();
@@ -178,23 +185,15 @@ define([
                         refreshCandidateLine(index);
                     }, 250);
                     // Show the server's conversion of the edit, the value Insert
-                    // will insert, once the learner pauses.
+                    // will insert, once the learner pauses. Mathpix's AsciiMath
+                    // typed back as it was is validated too, as Insert does.
+                    // The same request serves an Insert made before it returns.
                     window.clearTimeout(line._validateTimer);
-                    const ascii = line.ascii;
-                    if (line.edited) {
-                        line._validateTimer = window.setTimeout(async () => {
-                            try {
-                                const stack = await postAscii(ascii);
-                                if (line.ascii !== ascii || !stack) return;
-                                line._validatedAscii = ascii;
-                                line._validatedStack = stack;
-                                if (resultLines[getSelectedIndex()] === line && !panel._partialSelection) {
-                                    updateSelectedPreview();
-                                }
-                                syncDiagnosticProcess();
-                            } catch (error) {
+                    if (needsValidation(line)) {
+                        line._validateTimer = window.setTimeout(() => {
+                            validateLine(line).then(() => syncDiagnosticProcess()).catch(() => {
                                 // Invalid for now; Insert reports the reason.
-                            }
+                            });
                         }, 600);
                     }
                 });

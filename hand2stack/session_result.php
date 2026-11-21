@@ -45,6 +45,16 @@ try {
         $DB->update_record('local_hand2stack_sess', $record);
     }
 
+    // The rows the upload computed, with Mathpix's AsciiMath for each formula.
+    // A session saved before they were stored is recomputed without it.
+    $lines = json_decode((string)($record->lines ?? ''), true);
+    if (!is_array($lines)) {
+        $lines = \local_hand2stack\layout\document_builder::build_document_lines(
+            (string)$record->rawtext,
+            (string)$record->rawlatex
+        );
+    }
+
     echo json_encode([
         'success' => true,
         'ready' => $record->status === 'done',
@@ -56,10 +66,7 @@ try {
         'stack' => $record->stack,
         'text' => $record->resulttext,
         'freetext' => $record->resulttext,
-        'lines' => \local_hand2stack\layout\document_builder::build_document_lines(
-            (string)$record->rawtext,
-            (string)$record->rawlatex
-        ),
+        'lines' => $lines,
         'updated_at' => (int)$record->timemodified,
     ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 } catch (Throwable $error) {

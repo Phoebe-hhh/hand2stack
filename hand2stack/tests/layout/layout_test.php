@@ -228,6 +228,29 @@ final class layout_test extends \advanced_testcase {
         $mismatched = line_builder::build_math_lines($latex, '{:[wrong=0]:}');
         $this->assertSame(['p(x)=1', 'q(x)=2'], array_column($mismatched, 'ascii'));
         $this->assertSame([false, false], array_column($mismatched, 'ascii_from_mathpix'));
+
+        // As many rows, split elsewhere: the rows' numbers disagree, so no row
+        // takes its neighbour's AsciiMath.
+        $shifted = line_builder::build_math_lines($latex, '{:[p(x)=1,q(x)=2],[r(x)=3]:}');
+        $this->assertSame(['p(x)=1', 'q(x)=2'], array_column($shifted, 'ascii'));
+        $this->assertSame([false, false], array_column($shifted, 'ascii_from_mathpix'));
+        $swapped = line_builder::build_math_lines($latex, '{:[q(x)=2],[p(x)=1]:}');
+        $this->assertSame([false, false], array_column($swapped, 'ascii_from_mathpix'));
+
+        // An item number on one side only still pairs.
+        $numbered = line_builder::build_math_lines('\\begin{aligned}1.\\ x&=3\\\\ 2.\\ y&=4\\end{aligned}',
+            '{:[x=3],[y=4]:}');
+        $this->assertSame([true, true], array_column($numbered, 'ascii_from_mathpix'));
+    }
+
+    public function test_a_mathpix_error_object_reaches_the_debug_info_as_text(): void {
+        $parse = new \ReflectionMethod(response_parser::class, 'parse');
+        try {
+            $parse->invoke(null, json_encode(['error' => ['id' => 'image_too_large']]), 0, '', 400);
+            $this->fail('An error response must throw.');
+        } catch (\moodle_exception $error) {
+            $this->assertSame('{"id":"image_too_large"}', $error->debuginfo);
+        }
     }
 
     public static function mathpix_page_provider(): array {

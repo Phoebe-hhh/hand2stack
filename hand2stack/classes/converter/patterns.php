@@ -76,14 +76,6 @@ final class patterns {
     public const STRIPPABLE_COMMANDS = self::GREEK_LETTERS
         . '|sin|cos|tan|cot|sec|csc|sinh|cosh|tanh|arcsin|arccos|arctan|exp|log|ln|lg|max|min|gcd|lcm|det';
 
-    /** Multi-letter names that are STACK identifiers, never a product of letters. */
-    public const IDENTIFIERS = ['mu', 'sigma', 'alpha', 'beta', 'gamma', 'delta', 'epsilon', 'zeta', 'eta', 'theta',
-        'iota', 'kappa', 'lambda', 'nu', 'xi', 'rho', 'tau', 'upsilon', 'phi', 'chi', 'psi', 'omega',
-        'inf', 'minf', 'and', 'or', 'not', 'then', 'else', 'in', 'true', 'false', 'min', 'max',
-        'sin', 'cos', 'tan', 'cot', 'sec', 'csc', 'sinh', 'cosh', 'tanh', 'asin', 'acos', 'atan', 'atan2',
-        'log', 'ln', 'lg', 'log10', 'sqrt', 'nthroot', 'exp', 'abs', 'floor', 'ceiling', 'signum', 'mod', 'gcd', 'lcm',
-        'realpart', 'imagpart', 'limit', 'diff', 'int', 'sum', 'product', 'matrix', 'determinant', 'elementp', 'binomial', 'pi'];
-
     /** A float in scientific notation such as 2.5e-3, which STACK reads as one number. */
     public const SCIENTIFIC = '/(?<![A-Za-z0-9.\\\\])\d+(?:\.\d+)?[eE][+-]?\d+(?![\dA-Za-z.(^])/';
 }

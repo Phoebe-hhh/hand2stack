@@ -131,24 +131,4 @@ final class algebra {
 
         return $output;
     }
-
-    /** Multi-letter names stay whole: known identifiers, calls and unknown names alike. */
-    public static function variable_products(string $input): string {
-        $identifiers = patterns::IDENTIFIERS;
-
-        // A word after a backslash is an unsupported command; leave it whole.
-        return preg_replace_callback('/(?<![\\\\A-Za-z])[A-Za-z]{2,}(?:10|2)?(?=(\()?)/', static function($m) use ($identifiers) {
-            if (in_array(strtolower($m[0]), $identifiers, true)) {
-                return $m[0];
-            }
-            // A longer unknown name applied to brackets, e.g. expand(x), is a
-            // function call for STACK to accept or reject, not e*x*p*a*n*d.
-            if (strlen($m[0]) >= 3 && !empty($m[1])) {
-                return $m[0];
-            }
-            // An unknown continuous name may itself be a variable name. Keep
-            // it instead of guessing that every letter is a separate factor.
-            return $m[0];
-        }, $input);
-    }
 }

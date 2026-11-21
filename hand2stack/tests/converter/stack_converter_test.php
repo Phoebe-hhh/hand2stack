@@ -427,6 +427,24 @@ final class stack_converter_test extends \advanced_testcase {
         $this->assertSame('1<2*x and 2*x<3', stack_converter::normalize_selection('1<2 x<3'));
     }
 
+    /** A thin space is a space: two numbers it separates are not joined into one. */
+    public function test_a_thin_space_between_numbers_is_not_removed(): void {
+        $this->assertNotSame('23', stack_converter::normalize('2\\,3'));
+        $this->assertSame(stack_converter::normalize('2 3'), stack_converter::normalize('2\\,3'));
+        $this->assertNotSame('1000', stack_converter::normalize('1\\,000'));
+        // Where it only separates, it still disappears.
+        $this->assertSame('int(f(x),x,0,1)', stack_converter::normalize('\\int_0^1 f(x)\\,dx'));
+        $this->assertSame('2*x', stack_converter::normalize('2\\,x'));
+    }
+
+    /** cases aligned at its relations is a system of equations, like \\left\\{\\begin{array}. */
+    public function test_a_system_written_with_cases_is_a_list(): void {
+        $this->assertSame('[x+y=3,x-y=1]',
+            stack_converter::normalize('\\begin{cases}x+y &= 3\\\\ x-y &= 1\\end{cases}'));
+        $this->assertSame('[x+y=3,x-y=1]',
+            stack_converter::normalize('\\left\\{\\begin{array}{ll}x+y &= 3\\\\ x-y &= 1\\end{array}\\right.'));
+    }
+
     /**
      * @dataProvider edited_ascii_cases
      */
@@ -438,6 +456,8 @@ final class stack_converter_test extends \advanced_testcase {
         return [
             'function typed without brackets stays as typed' => ['sinx', 'sinx'],
             'power on function name' => ['sin^2(x)', 'sin(x)^2'],
+            'inverse cotangent, as on the LaTeX path' => ['cot^(-1)(x)', 'acot(x)'],
+            'inverse secant' => ['sec^(-1)(x)', 'asec(x)'],
             'typed logarithm of absolute value' => ['ln|x|+C', 'ln(abs(x))+C'],
             'STACK base logarithm' => ['lg(x,2)', 'lg(x,2)'],
             'two-argument logarithm' => ['log(x,2)', 'log(x)/log(2)'],

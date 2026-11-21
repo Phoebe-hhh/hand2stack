@@ -63,6 +63,7 @@ try {
     $record->rawtext = $result['raw_text'];
     $record->stack = $result['stack'];
     $record->resulttext = $result['freetext'];
+    $record->lines = json_encode($result['lines'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     $record->timemodified = time();
     $DB->update_record('local_hand2stack_sess', $record);
 

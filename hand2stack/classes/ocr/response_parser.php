@@ -34,6 +34,8 @@ final class response_parser {
 
         if ($status < 200 || $status >= 300) {
             $message = $data['error'] ?? $data['message'] ?? ('HTTP ' . $status);
+            // An error object would otherwise reach the debug info as an array.
+            $message = is_string($message) ? $message : json_encode($message);
             throw new \moodle_exception('mathpixrequestfailed', 'local_hand2stack', '', null, $message);
         }
         // Mathpix can answer 200 with an error (an unreadable image, for

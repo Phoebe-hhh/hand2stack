@@ -287,7 +287,10 @@ final class stack_converter {
         $s = calculus::prime_derivative($s);
         // A bare prime does not state its independent variable. Keep it as OCR
         // wrote it; only f'(x) supplies enough information to convert safely.
-        $s = str_replace(['\\,', '\\!', '\\;', '\\:', '\\ '], '', $s);
+        // A thin space is a space: 2\\,3 must reach the check below, which keeps
+        // "2 3" as written, rather than become 23. \\! (negative space) joins.
+        $s = str_replace(['\\,', '\\;', '\\:', '\\ '], ' ', $s);
+        $s = str_replace('\\!', '', $s);
         // An unbraced superscript is the one token after ^, as in LaTeX:
         // 2^\\frac{1}{2} is 2^(1/2), not 2^1/2.
         $s = preg_replace('/\^\s*(\\\\(?:[dt]?frac|sqrt)\s*(?:\[[^\]]*\]\s*)?(\{(?:[^{}]|(?2))*\})(?:\s*(\{(?:[^{}]|(?3))*\}))?)/', '^{$1}', $s);
@@ -399,7 +402,6 @@ final class stack_converter {
             [' and ', ' or ', ' in '],
             $s
         );
-        $s = algebra::variable_products($s);
         if ($textlabels) {
             $s = strtr($s, $textlabels);
         }

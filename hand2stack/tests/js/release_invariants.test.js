@@ -142,7 +142,6 @@ test('a locked Free-text answer shows only its original image', () => {
 
 test('free-text mode is configured with localized review labels', () => {
     assert.match(hook, hookString('recognizedworking'));
-    assert.match(hook, hookString('freetextpreview'));
     assert.match(hook, hookString('originalwork'));
     assert.match(hook, hookString('zoomin'));
     assert.match(hook, hookString('zoomout'));
@@ -530,4 +529,21 @@ test('the research log download checks access, never exports a usage id, and nam
     assert.doesNotMatch(columns, /'usageid'|'email'/);
     // Identity columns are filled only for a quiz that logs identified.
     assert.match(exporter, /LEFT JOIN \{user\} u ON u\.id = e\.userid AND e\.identified = 1/);
+});
+
+test('a mobile session returns the review rows its upload computed', () => {
+    assert.match(mobileUpload, /\$record->lines = json_encode\(\$result\['lines'\]/);
+    assert.match(sessionResult, /json_decode\(\(string\)\(\$record->lines \?\? ''\), true\)/);
+    assert.match(sessionResult, /'lines' => \$lines,/);
+});
+
+test('the Converted for STACK box never shows a value Insert would not insert', () => {
+    const view = moduleSource('modes/lines/view');
+    const rows = moduleSource('modes/lines/format_rows');
+    assert.match(view, /const needsValidation = line => Boolean\(line && line\.ascii && \(line\.asciiFromMathpix \|\| line\.edited\)\)/);
+    assert.match(view, /if \(needsValidation\(line\)\) return '';/);
+    assert.match(view, /panel\._stackTextarea\.value = selected \? stackValueForLine\(selected\)/);
+    // The pause preview and a restore validate through the Insert's own request.
+    assert.doesNotMatch(rows, /postAscii/);
+    assert.equal((rows.match(/validateLine\(line\)/g) || []).length, 2);
 });

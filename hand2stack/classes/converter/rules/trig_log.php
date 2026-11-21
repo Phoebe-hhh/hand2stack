@@ -94,7 +94,8 @@ final class trig_log {
             }
             $value = in_array($name, ['sin', 'cos', 'tan', 'cot', 'sec', 'csc'], true)
                 ? self::degrees_to_radians($argument[0]) : $argument[0];
-            if ($power === '-1' && in_array($name, ['sin', 'cos', 'tan'], true)) {
+            // As on the LaTeX path (inverse_trig), ^-1 on any of the six is the inverse.
+            if ($power === '-1' && in_array($name, ['sin', 'cos', 'tan', 'cot', 'sec', 'csc'], true)) {
                 $replacement = 'a' . $name . '(' . $value . ')';
             } else {
                 $replacement = $name . '(' . $value . ')' . ($power === '' ? '' : '^(' . $power . ')');

@@ -68,14 +68,9 @@ final class freetext_builder {
             // Mathpix's AsciiMath for this formula: the next one whose LaTeX
             // is this segment's.
             $piece = null;
-            for ($i = $next, $count = count($asciimath); $i < $count; $i++) {
-                if (preg_replace('/\s+/', '', $asciimath[$i][0]) === preg_replace('/\s+/', '', $value)) {
-                    $piece = $type === 'display'
-                        ? self::asciimath_block($asciimath[$i][1])
-                        : self::asciimath_row($asciimath[$i][1]);
-                    $next = $i + 1;
-                    break;
-                }
+            $match = document_builder::matching_ascii($value, $asciimath, $next);
+            if ($match !== '') {
+                $piece = $type === 'display' ? self::asciimath_block($match) : self::asciimath_row($match);
             }
             if ($piece !== null && $type === 'display') {
                 // A block stands on lines of its own, as Mathpix displayed it.
@@ -110,34 +105,7 @@ final class freetext_builder {
      * paragraph. Mathpix returns a handwritten block as {:[x^(2)-1=0],[x=+-1]:}.
      */
     private static function asciimath_block(string $ascii): string {
-        $ascii = trim($ascii);
-        if (!preg_match('/^\{:\[(.*)\]:\}$/s', $ascii, $match)) {
-            return self::block_of([$ascii]);
-        }
-        $rows = [];
-        $row = '';
-        $depth = 0;
-        $quoted = false;
-        $inner = $match[1];
-        for ($i = 0, $length = strlen($inner); $i < $length; $i++) {
-            $char = $inner[$i];
-            if ($char === '"') {
-                $quoted = !$quoted;
-            } else if (!$quoted && strpos('([{', $char) !== false) {
-                $depth++;
-            } else if (!$quoted && strpos(')]}', $char) !== false) {
-                if ($depth === 0 && substr($inner, $i, 3) === '],[') {
-                    $rows[] = $row;
-                    $row = '';
-                    $i += 2;
-                    continue;
-                }
-                $depth--;
-            }
-            $row .= $char;
-        }
-        $rows[] = $row;
-        return self::block_of($rows);
+        return self::block_of(asciimath::rows($ascii));
     }
 
     /**
