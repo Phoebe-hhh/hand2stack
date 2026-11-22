@@ -25,6 +25,7 @@ use the Moodle component name `local_hand2stack` and install in `local/hand2stac
 - When Moodle cannot return the interface strings together, they are loaded one by one, so a single missing string keeps its English default instead of all of them; an error while starting is logged to the console.
 - Removed code that had no effect: `algebra::variable_products` (each branch returned the word unchanged) with `patterns::IDENTIFIERS`, six patterns in `tidy` that no input reaches any longer, the duplicated AsciiMath row splitting and pair lookup in `freetext_builder` (it uses `asciimath::rows` and `document_builder::matching_ascii`), and the unused strings `nofieldfound`, `asciiunavailable`, `approximation`, `freetextpreview` and `partialselectionfailed`.
 - A Mathpix error given as an object reaches the server log as JSON text rather than an array.
+- The server log of a failed request includes the service's own reason (the exception's debug info), such as DeepSeek's "Insufficient Balance" or Mathpix's error message. It held only the generic message, such as "The DeepSeek request failed."
 
 ## 0.6.3-alpha - 2026-11-20
 
