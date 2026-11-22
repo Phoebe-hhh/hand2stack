@@ -31,8 +31,9 @@ $capabilities = [
         'contextlevel' => CONTEXT_COURSE,
         'archetypes' => [],
     ],
-    // Download a quiz's research log. Teachers can already see their students'
-    // named answers and grades; the export is pseudonymised.
+    // Download a quiz's research log. Learners appear under the study pseudonym,
+    // except in a quiz whose log identity is Identified, where the export also
+    // names them; teachers can already see their students' named answers and grades.
     'local/hand2stack:exportlogs' => [
         'riskbitmask' => RISK_PERSONAL,
         'captype' => 'read',
