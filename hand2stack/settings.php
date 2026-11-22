@@ -124,11 +124,71 @@ if ($hassiteconfig) {
             PARAM_INT
         ));
 
+        $settings->add(new admin_setting_configpasswordunmask(
+            'local_hand2stack/openaiapikey',
+            get_string('openaiapikey', 'local_hand2stack'),
+            get_string('openaiapikey_desc', 'local_hand2stack'),
+            ''
+        ));
+
+        $settings->add(new admin_setting_configtext(
+            'local_hand2stack/openaimodel',
+            get_string('openaimodel', 'local_hand2stack'),
+            get_string('openaimodel_desc', 'local_hand2stack'),
+            \local_hand2stack\ocr\provider\openai::DEFAULT_MODEL,
+            \local_hand2stack\ocr\recognizer_factory::MODEL_ID_PARAM
+        ));
+
+        $efforts = [];
+        foreach (\local_hand2stack\ocr\provider\openai::EFFORTS as $effort) {
+            $efforts[$effort] = get_string('claudeeffort_' . $effort, 'local_hand2stack');
+        }
+        $settings->add(new admin_setting_configselect(
+            'local_hand2stack/openaieffort',
+            get_string('openaieffort', 'local_hand2stack'),
+            get_string('openaieffort_desc', 'local_hand2stack'),
+            \local_hand2stack\ocr\provider\openai::DEFAULT_EFFORT,
+            $efforts
+        ));
+
+        $settings->add(new admin_setting_configtext(
+            'local_hand2stack/openaitimeout',
+            get_string('openaitimeout', 'local_hand2stack'),
+            get_string('openaitimeout_desc', 'local_hand2stack'),
+            \local_hand2stack\ocr\provider\openai::DEFAULT_TIMEOUT,
+            PARAM_INT
+        ));
+
+        $settings->add(new admin_setting_configpasswordunmask(
+            'local_hand2stack/geminiapikey',
+            get_string('geminiapikey', 'local_hand2stack'),
+            get_string('geminiapikey_desc', 'local_hand2stack'),
+            ''
+        ));
+
+        $settings->add(new admin_setting_configtext(
+            'local_hand2stack/geminimodel',
+            get_string('geminimodel', 'local_hand2stack'),
+            get_string('geminimodel_desc', 'local_hand2stack'),
+            \local_hand2stack\ocr\provider\gemini::DEFAULT_MODEL,
+            \local_hand2stack\ocr\recognizer_factory::MODEL_ID_PARAM
+        ));
+
+        $settings->add(new admin_setting_configtext(
+            'local_hand2stack/geminitimeout',
+            get_string('geminitimeout', 'local_hand2stack'),
+            get_string('geminitimeout_desc', 'local_hand2stack'),
+            \local_hand2stack\ocr\provider\gemini::DEFAULT_TIMEOUT,
+            PARAM_INT
+        ));
+
         // One backend's settings at a time: the others keep their saved values.
         $backendsettings = [
             'mathpix' => ['mathpixappid', 'mathpixappkey'],
             'claude' => ['claudeapikey', 'claudemodel', 'claudeeffort', 'claudetimeout'],
             'deepseek' => ['deepseekapikey', 'deepseekmodel', 'deepseektimeout'],
+            'openai' => ['openaiapikey', 'openaimodel', 'openaieffort', 'openaitimeout'],
+            'gemini' => ['geminiapikey', 'geminimodel', 'geminitimeout'],
         ];
         foreach ($backendsettings as $backend => $names) {
             foreach ($names as $name) {

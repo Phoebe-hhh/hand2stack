@@ -32,7 +32,9 @@ namespace local_hand2stack\ocr;
 use local_hand2stack\local\input_mode;
 use local_hand2stack\ocr\provider\claude;
 use local_hand2stack\ocr\provider\deepseek;
+use local_hand2stack\ocr\provider\gemini;
 use local_hand2stack\ocr\provider\mathpix;
+use local_hand2stack\ocr\provider\openai;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -50,6 +52,8 @@ final class recognizer_factory {
         mathpix::NAME => mathpix::class,
         claude::NAME => claude::class,
         deepseek::NAME => deepseek::class,
+        openai::NAME => openai::class,
+        gemini::NAME => gemini::class,
     ];
 
     /** Backend names with their display names, for the settings page. */

@@ -39,6 +39,16 @@ class provider implements
             'strokes' => 'privacy:metadata:deepseek:strokes',
         ], 'privacy:metadata:deepseek');
 
+        $collection->add_external_location_link('openai', [
+            'image' => 'privacy:metadata:openai:image',
+            'strokes' => 'privacy:metadata:openai:strokes',
+        ], 'privacy:metadata:openai');
+
+        $collection->add_external_location_link('gemini', [
+            'image' => 'privacy:metadata:gemini:image',
+            'strokes' => 'privacy:metadata:gemini:strokes',
+        ], 'privacy:metadata:gemini');
+
         $collection->add_database_table('local_hand2stack_sess', [
             'userid' => 'privacy:metadata:session:userid',
             'rawlatex' => 'privacy:metadata:session:rawlatex',

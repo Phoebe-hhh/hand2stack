@@ -236,5 +236,10 @@ function xmldb_local_hand2stack_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026112101, 'local', 'hand2stack');
     }
 
+    if ($oldversion < 2026112102) {
+        // Settings for the OpenAI and Gemini backends: the upgrade writes their defaults.
+        upgrade_plugin_savepoint(true, 2026112102, 'local', 'hand2stack');
+    }
+
     return true;
 }

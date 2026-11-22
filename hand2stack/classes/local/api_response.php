@@ -20,9 +20,11 @@ final class api_response {
         'mathpixinvalidresponse', 'pluginnotenabled', 'mobilenotenabled', 'sessionexpired',
         'invalidstrokes', 'emptylatex', 'invalidstackexpression', 'stackvalidationunavailable',
         'ratelimitexceeded', 'invalidevents',
-        // Claude and DeepSeek backends, and drawing strokes for them.
+        // The LLM backends, and drawing strokes for them.
         'missingclaudecredentials', 'clauderequestfailed', 'claudeinvalidresponse', 'clauderefused',
         'missingdeepseekcredentials', 'deepseekrequestfailed', 'deepseekinvalidresponse', 'deepseekrefused',
+        'missingopenaicredentials', 'openairequestfailed', 'openaiinvalidresponse', 'openairefused',
+        'missinggeminicredentials', 'geminirequestfailed', 'geminiinvalidresponse', 'geminirefused',
         'gdrequired',
     ];
 
@@ -69,6 +71,8 @@ final class api_response {
             'stackvalidationunavailable', 'mathpixrequestfailed', 'mathpixinvalidresponse',
             'missingclaudecredentials', 'clauderequestfailed', 'claudeinvalidresponse',
             'missingdeepseekcredentials', 'deepseekrequestfailed', 'deepseekinvalidresponse',
+            'missingopenaicredentials', 'openairequestfailed', 'openaiinvalidresponse',
+            'missinggeminicredentials', 'geminirequestfailed', 'geminiinvalidresponse',
             'gdrequired',
         ], true)) {
             return 503;

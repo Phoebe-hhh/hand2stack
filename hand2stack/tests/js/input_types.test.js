@@ -111,6 +111,21 @@ test('DeepSeek requests also go through Moodle\'s HTTP client', () => {
     assert.match(deepseek, /'Authorization: Bearer ' \. \$apikey/);
 });
 
+test('OpenAI and Gemini requests also go through Moodle\'s HTTP client', () => {
+    const openai = fs.readFileSync(path.join(pluginRoot, 'classes/ocr/provider/openai.php'), 'utf8');
+    assert.doesNotMatch(openai, /curl_init\(/);
+    assert.match(openai, /new \\curl\(\)/);
+    assert.match(openai, /'Authorization: Bearer ' \. \$apikey/);
+    // No server-side state for learners' images.
+    assert.match(openai, /'store' => false/);
+    const gemini = fs.readFileSync(path.join(pluginRoot, 'classes/ocr/provider/gemini.php'), 'utf8');
+    assert.doesNotMatch(gemini, /curl_init\(/);
+    assert.match(gemini, /new \\curl\(\)/);
+    // The key travels in a header, never in the URL, where logs would keep it.
+    assert.match(gemini, /'x-goog-api-key: ' \. \$apikey/);
+    assert.doesNotMatch(gemini, /\?key=/);
+});
+
 test('every error a recognition backend can raise reaches the learner, not a generic failure', () => {
     // api_response replaces any code missing from SAFE_ERROR_CODES with "requestfailed".
     const apiResponse = fs.readFileSync(path.join(pluginRoot, 'classes/local/api_response.php'), 'utf8');
