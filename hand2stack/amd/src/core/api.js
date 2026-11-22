@@ -63,7 +63,53 @@ define(['local_hand2stack/config', 'local_hand2stack/core/stack_inputs'], functi
         if (contextId) formData.append('contextid', contextId);
     };
 
-    const postImage = async (url, file, extra = {}) => {
+    // XMLHttpRequest rather than fetch for the recognition requests: only it
+    // says when the upload has finished, which is when the wait for the
+    // recognition service begins. options.signal cancels the request.
+    const sendForm = (url, formData, options = {}) => new Promise((resolve, reject) => {
+        const {signal, onUploadProgress, onUploaded} = options;
+        const cancelled = () => {
+            const error = new Error('Recognition cancelled.');
+            error.name = 'AbortError';
+            error.code = 'cancelled';
+            return error;
+        };
+        if (signal && signal.aborted) {
+            reject(cancelled());
+            return;
+        }
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', url);
+        if (signal) signal.addEventListener('abort', () => xhr.abort(), {once: true});
+        xhr.upload.addEventListener('progress', event => {
+            if (onUploadProgress && event.lengthComputable && event.total > 0) {
+                onUploadProgress(event.loaded / event.total);
+            }
+        });
+        xhr.upload.addEventListener('load', () => {
+            if (onUploaded) onUploaded();
+        });
+        xhr.addEventListener('load', () => {
+            const response = {ok: xhr.status >= 200 && xhr.status < 300, status: xhr.status};
+            let data;
+            try {
+                data = JSON.parse(xhr.responseText);
+            } catch (error) {
+                reject(new Error('HTTP ' + xhr.status));
+                return;
+            }
+            if (!response.ok || !data || !data.success) {
+                reject(requestError(data, response));
+                return;
+            }
+            resolve(data);
+        });
+        xhr.addEventListener('error', () => reject(new Error('Network error')));
+        xhr.addEventListener('abort', () => reject(cancelled()));
+        xhr.send(formData);
+    });
+
+    const postImage = async (url, file, extra = {}, options = {}) => {
         if (!url) {
             throw new Error('Recognition endpoint is not configured.');
         }
@@ -74,18 +120,7 @@ define(['local_hand2stack/config', 'local_hand2stack/core/stack_inputs'], functi
         appendPage(formData);
         Object.keys(extra).forEach(key => formData.append(key, extra[key]));
 
-        const response = await fetch(url, {
-            method: 'POST',
-            body: formData,
-            credentials: 'same-origin'
-        });
-        const data = await parseJsonResponse(response);
-
-        if (!response.ok || !data.success) {
-            throw requestError(data, response);
-        }
-
-        return data;
+        return sendForm(url, formData, options);
     };
 
     const postLatex = async (latex) => {
@@ -130,21 +165,12 @@ define(['local_hand2stack/config', 'local_hand2stack/core/stack_inputs'], functi
         return data.stack || '';
     };
 
-    const postStrokes = async (strokes) => {
+    const postStrokes = async (strokes, options = {}) => {
         const formData = new FormData();
         formData.append('strokes', JSON.stringify(strokes));
         formData.append('sesskey', config.sesskey);
         appendPage(formData);
-        const response = await fetch(config.strokesUrl, {
-            method: 'POST',
-            body: formData,
-            credentials: 'same-origin'
-        });
-        const data = await parseJsonResponse(response);
-        if (!response.ok || !data.success) {
-            throw requestError(data, response);
-        }
-        return data;
+        return sendForm(config.strokesUrl, formData, options);
     };
 
     const requestError = (data, response) => {

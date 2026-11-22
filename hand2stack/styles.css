@@ -13,3 +13,52 @@
     color: var(--bs-link-color, #0f6cbf);
     cursor: pointer;
 }
+
+/* Recognition progress: spinner, stage, seconds so far, Cancel and the slow note. */
+.local-hand2stack-progress {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    color: #24496b;
+    font-size: 14px;
+}
+
+.local-hand2stack-progress-host:not(:empty) {
+    margin: 6px 0;
+}
+
+.local-hand2stack-spinner {
+    width: 14px;
+    height: 14px;
+    border: 2px solid #b8d4ee;
+    border-top-color: #0f6cbf;
+    border-radius: 50%;
+    animation: local-hand2stack-spin 0.8s linear infinite;
+}
+
+.local-hand2stack-progress-elapsed {
+    color: #667085;
+    font-variant-numeric: tabular-nums;
+}
+
+.local-hand2stack-progress-cancel.btn {
+    padding: 0 4px;
+}
+
+.local-hand2stack-progress-slow:not(:empty) {
+    flex-basis: 100%;
+    color: #8a5a00;
+}
+
+@keyframes local-hand2stack-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .local-hand2stack-spinner {
+        animation-duration: 2.4s;
+    }
+}

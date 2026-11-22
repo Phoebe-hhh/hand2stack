@@ -81,47 +81,132 @@ echo $OUTPUT->header();
         result.style.display = 'none';
     });
 
-    submitBtn.addEventListener('click', async function() {
+    // The same progress as on the quiz page: stage, seconds so far, a note
+    // once it is slow, Cancel, and a time limit once the photo has arrived.
+    const strings = <?php echo json_encode([
+        'uploadingimage' => get_string('uploadingimage', 'local_hand2stack'),
+        'recognizing' => get_string('uploading', 'local_hand2stack'),
+        'elapsedseconds' => get_string('elapsedseconds', 'local_hand2stack'),
+        'slow' => get_string('recognitionslow', 'local_hand2stack'),
+        'cancel' => get_string('cancelrecognition', 'local_hand2stack'),
+        'cancelled' => get_string('recognitioncancelled', 'local_hand2stack'),
+        'timedout' => get_string('recognitiontimedout', 'local_hand2stack'),
+        'failed' => get_string('recognizefailed', 'local_hand2stack'),
+        'complete' => get_string('mobileuploadcomplete', 'local_hand2stack'),
+    ]); ?>;
+    const timeoutMs = (<?php echo (int)\local_hand2stack\ocr\recognizer_factory::timeout_seconds(
+        (string)$record->recognizer); ?> + 20) * 1000;
+    const slowAfterMs = 15000;
+
+    submitBtn.addEventListener('click', function() {
         const file = fileInput.files && fileInput.files[0];
         if (!file) {
             status.textContent = <?php echo json_encode(get_string('nofilechosen', 'local_hand2stack')); ?>;
             return;
         }
 
-        const oldText = submitBtn.textContent;
         cameraBtn.disabled = true;
         submitBtn.disabled = true;
-        submitBtn.textContent = <?php echo json_encode(get_string('uploading', 'local_hand2stack')); ?>;
-        status.textContent = <?php echo json_encode(get_string('uploading', 'local_hand2stack')); ?>;
         result.style.display = 'none';
 
-        try {
-            const formData = new FormData();
-            formData.append('image', file);
-            formData.append('session', sessionId);
-            formData.append('sesskey', sesskey);
+        const box = document.createElement('span');
+        box.className = 'local-hand2stack-progress';
+        const spinner = document.createElement('span');
+        spinner.className = 'local-hand2stack-spinner';
+        spinner.setAttribute('aria-hidden', 'true');
+        const stageText = document.createElement('span');
+        stageText.setAttribute('role', 'status');
+        stageText.setAttribute('aria-live', 'polite');
+        const elapsed = document.createElement('span');
+        elapsed.className = 'local-hand2stack-progress-elapsed';
+        elapsed.setAttribute('aria-hidden', 'true');
+        const cancel = document.createElement('button');
+        cancel.type = 'button';
+        cancel.className = 'btn btn-link btn-sm local-hand2stack-progress-cancel';
+        cancel.textContent = strings.cancel;
+        const slow = document.createElement('span');
+        slow.className = 'local-hand2stack-progress-slow';
+        slow.setAttribute('role', 'status');
+        slow.setAttribute('aria-live', 'polite');
+        box.append(spinner, stageText, elapsed, cancel, slow);
+        status.textContent = '';
+        status.appendChild(box);
 
-            const response = await fetch(uploadUrl, {
-                method: 'POST',
-                body: formData,
-                credentials: 'same-origin'
-            });
-            const data = await response.json();
+        const startedAt = Date.now();
+        let uploaded = false;
+        let fraction = null;
+        let ending = '';
+        let timeoutTimer = null;
+        const render = function() {
+            const ms = Date.now() - startedAt;
+            const label = uploaded ? strings.recognizing
+                : strings.uploadingimage + (fraction === null ? '' : ' ' + Math.round(fraction * 100) + '%');
+            if (stageText.textContent !== label) stageText.textContent = label;
+            elapsed.textContent = strings.elapsedseconds.replace('{$a}', Math.floor(ms / 1000));
+            const slowText = ms >= slowAfterMs ? strings.slow : '';
+            if (slow.textContent !== slowText) slow.textContent = slowText;
+        };
+        render();
+        const ticker = window.setInterval(render, 1000);
 
-            if (!response.ok || !data.success) {
-                throw new Error(data.error || ('HTTP ' + response.status));
+        const formData = new FormData();
+        formData.append('image', file);
+        formData.append('session', sessionId);
+        formData.append('sesskey', sesskey);
+
+        // XMLHttpRequest, as only it says when the photo has been uploaded.
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', uploadUrl);
+        const done = function(message, data) {
+            window.clearInterval(ticker);
+            if (timeoutTimer) window.clearTimeout(timeoutTimer);
+            status.textContent = message;
+            if (data) {
+                result.style.display = 'block';
+                result.textContent = data.stack || '';
             }
-
-            status.textContent = <?php echo json_encode(get_string('mobileuploadcomplete', 'local_hand2stack')); ?>;
-            result.style.display = 'block';
-            result.textContent = data.stack || '';
-        } catch (error) {
-            status.textContent = <?php echo json_encode(get_string('recognizefailed', 'local_hand2stack')); ?> + ' ' + error.message;
-        } finally {
             cameraBtn.disabled = false;
             submitBtn.disabled = false;
-            submitBtn.textContent = oldText;
-        }
+        };
+        cancel.addEventListener('click', function() {
+            ending = 'cancelled';
+            xhr.abort();
+        });
+        xhr.upload.addEventListener('progress', function(event) {
+            if (!uploaded && event.lengthComputable && event.total > 0) {
+                fraction = event.loaded / event.total;
+                render();
+            }
+        });
+        xhr.upload.addEventListener('load', function() {
+            if (uploaded) return;
+            uploaded = true;
+            render();
+            timeoutTimer = window.setTimeout(function() {
+                ending = 'timedout';
+                xhr.abort();
+            }, timeoutMs);
+        });
+        xhr.addEventListener('load', function() {
+            let data = null;
+            try {
+                data = JSON.parse(xhr.responseText);
+            } catch (error) {
+                data = null;
+            }
+            if (xhr.status < 200 || xhr.status >= 300 || !data || !data.success) {
+                done(strings.failed + ' ' + ((data && data.error) || ('HTTP ' + xhr.status)));
+                return;
+            }
+            done(strings.complete, data);
+        });
+        xhr.addEventListener('error', function() {
+            done(strings.failed + ' Network error');
+        });
+        xhr.addEventListener('abort', function() {
+            done(ending === 'timedout' ? strings.timedout : strings.cancelled);
+        });
+        xhr.send(formData);
     });
 })();
 </script>

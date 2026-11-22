@@ -21,15 +21,17 @@ define([
     'local_hand2stack/core/saved_result',
     'local_hand2stack/ui/result_panel',
     'local_hand2stack/ui/result_view',
+    'local_hand2stack/ui/request_progress',
     'local_hand2stack/modes/freetext/anchors'
 ], function(
-    Config, Research, Api, SavedResult, ResultPanel, ResultView, Anchors
+    Config, Research, Api, SavedResult, ResultPanel, ResultView, RequestProgress, Anchors
 ) {
     const {config, isIPadWebKit} = Config;
     const {logRecognitionFailure, research} = Research;
     const {postStrokes} = Api;
     const {loadSavedStrokes, saveStrokes, snapshotCanvas} = SavedResult;
     const {setRequestStatus} = ResultPanel;
+    const {startRequestProgress} = RequestProgress;
     const {updateResultPanel} = ResultView;
     const {applyMatchedAnswers, reportTargetResult} = Anchors;
 
@@ -501,10 +503,10 @@ define([
                 handwriting: takeWritingStats()
             }, {modality: 'handwrite'});
             recognize.disabled = true;
-            status.textContent = config.uploading;
+            const progress = startRequestProgress(status);
             setRequestStatus(resultPanel);
             try {
-                const result = await postStrokes({x: strokes.map(s => s.x), y: strokes.map(s => s.y)});
+                const result = await postStrokes({x: strokes.map(s => s.x), y: strokes.map(s => s.y)}, progress);
                 if (!requestCoordinator.isCurrent(requestId)) return;
                 const stackResult = result.stack || result.text || '';
                 resultPanel._hand2stackRecognition = {requestId, source: 'handwrite', latencyMs: Date.now() - startedAt,
@@ -518,12 +520,16 @@ define([
                     });
                 }
                 status.textContent = '';
-            } catch (error) {
+            } catch (thrown) {
+                const error = progress.failure(thrown);
                 if (requestCoordinator.isCurrent(requestId)) {
                     logRecognitionFailure(answerBox, {requestId, source: 'handwrite', latencyMs: Date.now() - startedAt}, error);
-                    status.textContent = (config.recognizefailed || 'Recognition failed.') + ' ' + error.message;
+                    status.textContent = error.cancelled
+                        ? error.message
+                        : (config.recognizefailed || 'Recognition failed.') + ' ' + error.message;
                 }
             } finally {
+                progress.finish();
                 recognize.disabled = false;
                 if (!requestCoordinator.isCurrent(requestId)) {
                     status.textContent = '';

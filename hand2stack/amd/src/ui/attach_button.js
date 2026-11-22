@@ -25,10 +25,11 @@ define([
     'local_hand2stack/ui/result_view',
     'local_hand2stack/ui/mobile_panel',
     'local_hand2stack/ui/handwriting_panel',
+    'local_hand2stack/ui/request_progress',
     'local_hand2stack/modes/freetext/anchors'
 ], function(
     Config, StackInputs, Research, Api, SavedResult, Icons, ResultPanel, ResultView, MobilePanel,
-    HandwritingPanel, Anchors
+    HandwritingPanel, RequestProgress, Anchors
 ) {
     const {config, isMobileOrTablet} = Config;
     const {isFreeTextInput, captureAnswerAnchor} = StackInputs;
@@ -40,6 +41,7 @@ define([
     const {updateResultPanel} = ResultView;
     const {createMobilePanel, buildQrDataUrl} = MobilePanel;
     const {createHandwritingPanel} = HandwritingPanel;
+    const {startRequestProgress} = RequestProgress;
     const {applyMatchedAnswers, reportTargetResult} = Anchors;
 
     const createHiddenFileInput = (capture = false) => {
@@ -82,6 +84,9 @@ define([
         );
         resultPanel._layoutReference = handwritingPanel;
         const mobilePanel = createMobilePanel();
+        // The progress of a photo's recognition, just under the buttons.
+        const imageProgress = document.createElement('div');
+        imageProgress.className = 'local-hand2stack-progress-host';
         let mobilePollTimer = null;
         let mobilePollInFlight = false;
         let mobilePollFailures = 0;
@@ -130,7 +135,7 @@ define([
             fileInput.click();
         });
 
-        const recognizeImageFile = async (file, button, idleLabel) => {
+        const recognizeImageFile = async (file, button) => {
             if (!file) return;
 
             const requestId = requestCoordinator.begin();
@@ -145,11 +150,11 @@ define([
             // Only a Free-text answer keeps the image it was recognized from.
             if (isFreeTextInput(answerBox)) prepareSourceImage(sourceUrl, file);
             button.disabled = true;
-            setIconButtonLabel(button, config.uploading || 'Recognizing...');
+            const progress = startRequestProgress(imageProgress);
             setRequestStatus(resultPanel);
 
             try {
-                const result = await postImage(config.recognizeUrl, file);
+                const result = await postImage(config.recognizeUrl, file, {}, progress);
                 if (!requestCoordinator.isCurrent(requestId)) return;
                 const stackResult = result.stack || result.normalized || result.text || '';
 
@@ -169,29 +174,35 @@ define([
                         window.console.error('[hand2stack] applyMatchedAnswers failed:', error);
                     });
                 }
-            } catch (error) {
+            } catch (thrown) {
                 if (!requestCoordinator.isCurrent(requestId)) return;
+                const error = progress.failure(thrown);
                 logRecognitionFailure(answerBox, {requestId, source, latencyMs: Date.now() - startedAt}, error);
-                window.console.error('[hand2stack] recognition failed:', error);
-                resultPanel.style.display = 'block';
-                setRequestStatus(resultPanel, (config.recognizefailed || 'Recognition failed.') + ' ' + error.message, true);
+                if (error.cancelled) {
+                    // A cancel is the learner's choice, not a failure to show in red.
+                    imageProgress.textContent = error.message;
+                } else {
+                    window.console.error('[hand2stack] recognition failed:', error);
+                    resultPanel.style.display = 'block';
+                    setRequestStatus(resultPanel, (config.recognizefailed || 'Recognition failed.') + ' ' + error.message, true);
+                }
             } finally {
+                progress.finish();
                 if (resultPanel._sourceObjectUrl !== sourceUrl) {
                     URL.revokeObjectURL(sourceUrl);
                     forgetSourceImage(sourceUrl);
                 }
                 button.disabled = false;
-                setIconButtonLabel(button, idleLabel);
             }
         };
 
         fileInput.addEventListener('change', () => {
-            recognizeImageFile(fileInput.files && fileInput.files[0], uploadBtn, uploadLabel);
+            recognizeImageFile(fileInput.files && fileInput.files[0], uploadBtn);
         });
 
         if (cameraInput) {
             cameraInput.addEventListener('change', () => {
-                recognizeImageFile(cameraInput.files && cameraInput.files[0], mobileBtn, mobileLabel);
+                recognizeImageFile(cameraInput.files && cameraInput.files[0], mobileBtn);
             });
         }
 
@@ -375,11 +386,12 @@ define([
             if (answerBox.parentElement) groupResizeObserver.observe(answerBox.parentElement);
             lifecycleController.signal.addEventListener('abort', () => groupResizeObserver.disconnect(), {once: true});
         }
+        buttonGroup.insertAdjacentElement('afterend', imageProgress);
         if (config.enablemobile) {
-            buttonGroup.insertAdjacentElement('afterend', mobilePanel);
+            imageProgress.insertAdjacentElement('afterend', mobilePanel);
             mobilePanel.insertAdjacentElement('afterend', handwritingPanel);
         } else {
-            buttonGroup.insertAdjacentElement('afterend', handwritingPanel);
+            imageProgress.insertAdjacentElement('afterend', handwritingPanel);
         }
         handwritingPanel.insertAdjacentElement('afterend', resultPanel);
         if (beforeContainer) {

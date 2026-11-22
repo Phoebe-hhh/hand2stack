@@ -140,6 +140,16 @@ final class recognizer_factory {
         return self::create(self::is_known((string)$name) ? (string)$name : self::site_choice());
     }
 
+    /**
+     * Seconds a backend waits for its service, as its own setting gives it:
+     * the page waits about as long before it calls the recognition stuck.
+     */
+    public static function timeout_seconds(string $name): int {
+        $class = self::PROVIDERS[self::is_known($name) ? $name : self::site_choice()];
+        $configured = (int)get_config('local_hand2stack', $name . 'timeout');
+        return $configured > 0 ? $configured : (int)$class::DEFAULT_TIMEOUT;
+    }
+
     public static function create(string $name): recognizer {
         if (!self::is_known($name)) {
             throw new \coding_exception('Unknown Hand2STACK recognizer: ' . $name);

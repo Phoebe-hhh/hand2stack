@@ -42,6 +42,8 @@ define([], function() {
         research: {enabled: false, schemaVersion: 1},
         sesskey: '',
         enablemobile: true,
+        // Seconds the recognition backend waits for its service.
+        recognitionTimeout: 90,
         // Filling a Free-text question's other inputs from the working, by
         // their Syntax hints, is paused: the match was unreliable on
         // handwritten working. It may return with a per-question setting.
@@ -105,7 +107,13 @@ define([], function() {
         undo: 'Undo',
         clear: 'Clear',
         recognizestrokes: 'Recognize handwriting',
-        nostrokes: 'Write an expression first.'
+        nostrokes: 'Write an expression first.',
+        uploadingimage: 'Uploading image...',
+        elapsedseconds: '{$a} s',
+        recognitionslow: 'This is taking longer than usual. Recognition is still running; the page has not frozen.',
+        cancelrecognition: 'Cancel',
+        recognitioncancelled: 'Recognition cancelled.',
+        recognitiontimedout: 'The recognition service did not answer in time. Please try again.'
     };
 
     // The interface strings among the defaults, which main.js replaces with

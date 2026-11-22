@@ -23,6 +23,8 @@ defined('MOODLE_INTERNAL') || die();
 
 final class mathpix implements recognizer {
     public const NAME = 'mathpix';
+    /** Seconds to wait for Mathpix; not a setting, Mathpix answers quickly. */
+    public const DEFAULT_TIMEOUT = 40;
 
     public function name(): string {
         return self::NAME;
@@ -126,7 +128,7 @@ final class mathpix implements recognizer {
 
         $curl = new \curl();
         $curl->setHeader($headers);
-        $body = $curl->post($url, $postfields, ['CURLOPT_TIMEOUT' => 40]);
+        $body = $curl->post($url, $postfields, ['CURLOPT_TIMEOUT' => self::DEFAULT_TIMEOUT]);
         $errno = (int)$curl->get_errno();
         $status = (int)($curl->get_info()['http_code'] ?? 0);
         // A URL blocked by the site's HTTP security settings is never sent;

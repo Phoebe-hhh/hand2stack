@@ -15,6 +15,8 @@
  */
 namespace local_hand2stack\local;
 
+use local_hand2stack\ocr\recognizer_factory;
+
 defined('MOODLE_INTERNAL') || die();
 
 final class hook_callbacks {
@@ -71,6 +73,8 @@ final class hook_callbacks {
             ],
             'sesskey' => sesskey(),
             'enablemobile' => (bool)get_config('local_hand2stack', 'enablemobile'),
+            'recognitionTimeout' => recognizer_factory::timeout_seconds(
+                recognizer_factory::choice_for_context($PAGE->context)),
         ];
 
         // The interface strings go through Moodle's string API (main.js reads
@@ -88,7 +92,8 @@ final class hook_callbacks {
             'pollingfailed', 'handwritebtn', 'handwriteinstructions', 'resizehandwriting', 'draw', 'eraser',
             'extractedfromworking', 'anchornotfound', 'filledfromlastline', 'anchorconvertfailed',
             'fallbackconvertfailed', 'pensize', 'penthin', 'penmedium', 'penthick', 'undo', 'clear',
-            'recognizestrokes', 'nostrokes',
+            'recognizestrokes', 'nostrokes', 'uploadingimage', 'elapsedseconds', 'recognitionslow',
+            'cancelrecognition', 'recognitioncancelled', 'recognitiontimedout',
         ], 'local_hand2stack');
 
         $PAGE->requires->js_call_amd('local_hand2stack/main', 'init', [$config]);
