@@ -90,6 +90,9 @@ final class custom_test extends \advanced_testcase {
         $this->configure(['customformat' => 'prompt', 'custommaxtokens' => 3000]);
         $body = custom::request_body('PNG', 'image/png');
         $this->assertArrayNotHasKey('response_format', $body);
+        $this->assertArrayNotHasKey('reasoning_effort', $body);
+        $this->configure(['customreasoning' => 'none']);
+        $this->assertSame('none', custom::request_body('PNG', 'image/png')['reasoning_effort']);
         $this->assertStringContainsString(transcription_prompt::JSON_SHAPE, $body['messages'][0]['content']);
         $this->assertSame(3000, $body['max_tokens']);
     }

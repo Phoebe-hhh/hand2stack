@@ -45,6 +45,13 @@ final class custom implements recognizer {
 
     public const DEFAULT_FORMAT = 'json_object';
 
+    /**
+     * The reasoning_effort to send, or '' to send none. A thinking model may
+     * spend the whole token limit thinking; "none" turns that off on services
+     * that accept it, such as Ollama.
+     */
+    public const REASONING = ['', 'none', 'low', 'medium', 'high'];
+
     public const DEFAULT_AUTH_HEADER = 'Authorization';
 
     public const DEFAULT_MAX_TOKENS = 8000;
@@ -115,6 +122,10 @@ final class custom implements recognizer {
                 ]],
             ],
         ];
+        $reasoning = (string)get_config('local_hand2stack', 'customreasoning');
+        if ($reasoning !== '' && in_array($reasoning, self::REASONING, true)) {
+            $body['reasoning_effort'] = $reasoning;
+        }
         if ($format === 'json_schema') {
             $body['response_format'] = ['type' => 'json_schema', 'json_schema' => [
                 'name' => 'transcription',

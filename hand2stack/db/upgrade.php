@@ -246,5 +246,10 @@ function xmldb_local_hand2stack_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026112103, 'local', 'hand2stack');
     }
 
+    if ($oldversion < 2026112104) {
+        // The custom backend's reasoning setting: the upgrade writes its default.
+        upgrade_plugin_savepoint(true, 2026112104, 'local', 'hand2stack');
+    }
+
     return true;
 }

@@ -233,6 +233,19 @@ if ($hassiteconfig) {
             $formats
         ));
 
+        $reasonings = [];
+        foreach (\local_hand2stack\ocr\provider\custom::REASONING as $reasoning) {
+            $reasonings[$reasoning] = get_string('customreasoning_' . ($reasoning === '' ? 'unset' : $reasoning),
+                'local_hand2stack');
+        }
+        $settings->add(new admin_setting_configselect(
+            'local_hand2stack/customreasoning',
+            get_string('customreasoning', 'local_hand2stack'),
+            get_string('customreasoning_desc', 'local_hand2stack'),
+            '',
+            $reasonings
+        ));
+
         $settings->add(new admin_setting_configtext(
             'local_hand2stack/custommaxtokens',
             get_string('custommaxtokens', 'local_hand2stack'),
@@ -257,7 +270,7 @@ if ($hassiteconfig) {
             'openai' => ['openaiapikey', 'openaimodel', 'openaieffort', 'openaitimeout'],
             'gemini' => ['geminiapikey', 'geminimodel', 'geminitimeout'],
             'custom' => ['customname', 'customurl', 'custommodel', 'customapikey', 'customauthheader', 'customformat',
-                'custommaxtokens', 'customtimeout'],
+                'customreasoning', 'custommaxtokens', 'customtimeout'],
         ];
         foreach ($backendsettings as $backend => $names) {
             foreach ($names as $name) {
