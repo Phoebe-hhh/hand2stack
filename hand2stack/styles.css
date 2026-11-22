@@ -1,0 +1,15 @@
+/* Hand2STACK site settings page: keep descriptions at a readable width and
+   make the collapsible details look clickable. */
+#page-admin-setting-local_hand2stack .form-description {
+    max-width: 80ch;
+}
+
+#page-admin-setting-local_hand2stack .form-description details {
+    margin: 0.25rem 0 1rem;
+}
+
+#page-admin-setting-local_hand2stack .form-description summary {
+    width: fit-content;
+    color: var(--bs-link-color, #0f6cbf);
+    cursor: pointer;
+}
