@@ -182,6 +182,73 @@ if ($hassiteconfig) {
             PARAM_INT
         ));
 
+        $settings->add(new admin_setting_configtext(
+            'local_hand2stack/customname',
+            get_string('customname', 'local_hand2stack'),
+            get_string('customname_desc', 'local_hand2stack'),
+            '',
+            PARAM_TEXT
+        ));
+
+        $settings->add(new admin_setting_configtext(
+            'local_hand2stack/customurl',
+            get_string('customurl', 'local_hand2stack'),
+            get_string('customurl_desc', 'local_hand2stack'),
+            '',
+            PARAM_URL
+        ));
+
+        $settings->add(new admin_setting_configtext(
+            'local_hand2stack/custommodel',
+            get_string('custommodel', 'local_hand2stack'),
+            get_string('custommodel_desc', 'local_hand2stack'),
+            '',
+            \local_hand2stack\ocr\recognizer_factory::MODEL_ID_PARAM
+        ));
+
+        $settings->add(new admin_setting_configpasswordunmask(
+            'local_hand2stack/customapikey',
+            get_string('customapikey', 'local_hand2stack'),
+            get_string('customapikey_desc', 'local_hand2stack'),
+            ''
+        ));
+
+        $settings->add(new admin_setting_configtext(
+            'local_hand2stack/customauthheader',
+            get_string('customauthheader', 'local_hand2stack'),
+            get_string('customauthheader_desc', 'local_hand2stack'),
+            \local_hand2stack\ocr\provider\custom::DEFAULT_AUTH_HEADER,
+            '/^[A-Za-z0-9-]*$/'
+        ));
+
+        $formats = [];
+        foreach (\local_hand2stack\ocr\provider\custom::FORMATS as $format) {
+            $formats[$format] = get_string('customformat_' . $format, 'local_hand2stack');
+        }
+        $settings->add(new admin_setting_configselect(
+            'local_hand2stack/customformat',
+            get_string('customformat', 'local_hand2stack'),
+            get_string('customformat_desc', 'local_hand2stack'),
+            \local_hand2stack\ocr\provider\custom::DEFAULT_FORMAT,
+            $formats
+        ));
+
+        $settings->add(new admin_setting_configtext(
+            'local_hand2stack/custommaxtokens',
+            get_string('custommaxtokens', 'local_hand2stack'),
+            get_string('custommaxtokens_desc', 'local_hand2stack'),
+            \local_hand2stack\ocr\provider\custom::DEFAULT_MAX_TOKENS,
+            PARAM_INT
+        ));
+
+        $settings->add(new admin_setting_configtext(
+            'local_hand2stack/customtimeout',
+            get_string('customtimeout', 'local_hand2stack'),
+            get_string('customtimeout_desc', 'local_hand2stack'),
+            \local_hand2stack\ocr\provider\custom::DEFAULT_TIMEOUT,
+            PARAM_INT
+        ));
+
         // One backend's settings at a time: the others keep their saved values.
         $backendsettings = [
             'mathpix' => ['mathpixappid', 'mathpixappkey'],
@@ -189,6 +256,8 @@ if ($hassiteconfig) {
             'deepseek' => ['deepseekapikey', 'deepseekmodel', 'deepseektimeout'],
             'openai' => ['openaiapikey', 'openaimodel', 'openaieffort', 'openaitimeout'],
             'gemini' => ['geminiapikey', 'geminimodel', 'geminitimeout'],
+            'custom' => ['customname', 'customurl', 'custommodel', 'customapikey', 'customauthheader', 'customformat',
+                'custommaxtokens', 'customtimeout'],
         ];
         foreach ($backendsettings as $backend => $names) {
             foreach ($names as $name) {

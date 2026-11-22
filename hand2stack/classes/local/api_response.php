@@ -25,6 +25,7 @@ final class api_response {
         'missingdeepseekcredentials', 'deepseekrequestfailed', 'deepseekinvalidresponse', 'deepseekrefused',
         'missingopenaicredentials', 'openairequestfailed', 'openaiinvalidresponse', 'openairefused',
         'missinggeminicredentials', 'geminirequestfailed', 'geminiinvalidresponse', 'geminirefused',
+        'missingcustomconfig', 'customrequestfailed', 'custominvalidresponse', 'customrefused', 'customurlblocked',
         'gdrequired',
     ];
 
@@ -73,6 +74,7 @@ final class api_response {
             'missingdeepseekcredentials', 'deepseekrequestfailed', 'deepseekinvalidresponse',
             'missingopenaicredentials', 'openairequestfailed', 'openaiinvalidresponse',
             'missinggeminicredentials', 'geminirequestfailed', 'geminiinvalidresponse',
+            'missingcustomconfig', 'customrequestfailed', 'custominvalidresponse', 'customurlblocked',
             'gdrequired',
         ], true)) {
             return 503;

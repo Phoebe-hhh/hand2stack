@@ -126,6 +126,13 @@ test('OpenAI and Gemini requests also go through Moodle\'s HTTP client', () => {
     assert.doesNotMatch(gemini, /\?key=/);
 });
 
+test('the custom backend goes through Moodle\'s HTTP client and its security checks', () => {
+    const custom = fs.readFileSync(path.join(pluginRoot, 'classes/ocr/provider/custom.php'), 'utf8');
+    assert.doesNotMatch(custom, /curl_init\(/);
+    assert.match(custom, /new \\curl\(\)/);
+    assert.match(custom, /get_security\(\)->url_is_blocked\(self::url\(\)\)/);
+});
+
 test('every error a recognition backend can raise reaches the learner, not a generic failure', () => {
     // api_response replaces any code missing from SAFE_ERROR_CODES with "requestfailed".
     const apiResponse = fs.readFileSync(path.join(pluginRoot, 'classes/local/api_response.php'), 'utf8');

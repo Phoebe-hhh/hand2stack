@@ -31,6 +31,7 @@ namespace local_hand2stack\ocr;
 
 use local_hand2stack\local\input_mode;
 use local_hand2stack\ocr\provider\claude;
+use local_hand2stack\ocr\provider\custom;
 use local_hand2stack\ocr\provider\deepseek;
 use local_hand2stack\ocr\provider\gemini;
 use local_hand2stack\ocr\provider\mathpix;
@@ -54,13 +55,16 @@ final class recognizer_factory {
         deepseek::NAME => deepseek::class,
         openai::NAME => openai::class,
         gemini::NAME => gemini::class,
+        custom::NAME => custom::class,
     ];
 
     /** Backend names with their display names, for the settings page. */
     public static function choices(): array {
         $choices = [];
         foreach (array_keys(self::PROVIDERS) as $name) {
-            $choices[$name] = get_string('recognizer_' . $name, 'local_hand2stack');
+            // The administrator names a custom service, e.g. "Qwen on our GPU server".
+            $choices[$name] = $name === custom::NAME ? custom::display_name()
+                : get_string('recognizer_' . $name, 'local_hand2stack');
         }
         return $choices;
     }

@@ -49,6 +49,11 @@ class provider implements
             'strokes' => 'privacy:metadata:gemini:strokes',
         ], 'privacy:metadata:gemini');
 
+        $collection->add_external_location_link('custom', [
+            'image' => 'privacy:metadata:custom:image',
+            'strokes' => 'privacy:metadata:custom:strokes',
+        ], 'privacy:metadata:custom');
+
         $collection->add_database_table('local_hand2stack_sess', [
             'userid' => 'privacy:metadata:session:userid',
             'rawlatex' => 'privacy:metadata:session:rawlatex',
