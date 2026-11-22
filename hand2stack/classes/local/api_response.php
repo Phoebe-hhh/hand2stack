@@ -29,7 +29,11 @@ final class api_response {
      * @param int $status HTTP status code.
      */
     public static function send_error(\Throwable $error, int $status = 0): void {
-        error_log('[local_hand2stack] ' . $error);
+        // The service's own reason (debuginfo), e.g. "Insufficient Balance",
+        // goes to the server log only: (string)$error leaves it out.
+        $debuginfo = $error instanceof \moodle_exception && (string)$error->debuginfo !== ''
+            ? ' [debuginfo: ' . $error->debuginfo . ']' : '';
+        error_log('[local_hand2stack] ' . $error . $debuginfo);
         $errorcode = $error instanceof \moodle_exception ? $error->errorcode : '';
         if (!in_array($errorcode, self::SAFE_ERROR_CODES, true)) {
             $errorcode = 'requestfailed';
