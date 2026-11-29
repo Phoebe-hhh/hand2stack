@@ -26,7 +26,8 @@ use local_hand2stack\ocr\recognizer_factory;
  */
 function local_hand2stack_coursemodule_standard_elements($formwrapper, $mform): void {
     $current = $formwrapper->get_current();
-    if (($current->modulename ?? '') !== 'quiz' || !get_config('local_hand2stack', 'enabled')) {
+    if (($current->modulename ?? '') !== 'quiz'
+            || !get_config('local_hand2stack', 'enabled')) {
         return;
     }
 
@@ -55,7 +56,11 @@ function local_hand2stack_coursemodule_standard_elements($formwrapper, $mform): 
     $mform->addHelpButton('local_hand2stack_recognizer', 'recognizer', 'local_hand2stack');
     $mform->setDefault('local_hand2stack_recognizer', recognizer_factory::is_known($saved) ? $saved : '');
     $mform->hideIf('local_hand2stack_recognizer', 'local_hand2stack_inputmode', 'neq', input_mode::NORMAL);
-    $frozen = ['local_hand2stack_inputmode', 'local_hand2stack_identified', 'local_hand2stack_recognizer'];
+    $frozen = [
+        'local_hand2stack_inputmode',
+        'local_hand2stack_identified',
+        'local_hand2stack_recognizer',
+    ];
     if (recognizer_factory::site_forced()) {
         // The administrator's choice applies; the quiz's own is kept for later.
         $mform->hardFreeze('local_hand2stack_recognizer');
