@@ -4,7 +4,7 @@
 
 Hand2STACK is a Moodle local plugin that adds multimodal mathematical expression input support for STACK questions.
 
-The plugin now calls Mathpix directly from Moodle PHP. A separate Node.js service, external recognizer API, port `3001`, `pm2`, or `systemd` process is not required for normal deployment.
+The plugin calls its recognition backend (Mathpix by default; Claude, OpenAI, Google Gemini, DeepSeek or an OpenAI-compatible service as configured) directly from Moodle PHP. A separate Node.js service, external recognizer API, port `3001`, `pm2`, or `systemd` process is not required for normal deployment.
 
 The current interaction is designed as a human-in-the-loop confirmation step. The plugin recognizes the full image, structures mathematical candidate lines without treating any candidate as the answer, and lets the student choose or refine what to insert. Free-text STACK extractors continue to receive the complete working.
 
@@ -16,7 +16,7 @@ Requirements:
 - PHP cURL, Fileinfo, and GD extensions.
 - PHP intl extension (recommended): without it, full-width characters typed on a Japanese keyboard, such as `ｘ＝３`, are not folded to `x=3` when a learner edits a recognized answer.
 - A working Moodle cron that runs every minute.
-- Outbound HTTPS access to `api.mathpix.com`.
+- Outbound HTTPS access to the recognition backend's API, such as `api.mathpix.com` for Mathpix.
 
 Installation:
 
@@ -24,7 +24,7 @@ Installation:
 2. In Moodle, open `Site administration > Plugins > Install plugins` and upload the ZIP.
 3. Complete the installation from `Site administration > Notifications`.
 4. Open `Site administration > Plugins > Local plugins > Hand2STACK`.
-5. Enable the plugin and enter the Mathpix App ID and App Key.
+5. Enable the plugin, choose the `Recognition backend` (Mathpix by default) and enter its credentials.
 6. Leave `Mobile public base URL` empty for normal deployments, including Moodle installations under paths such as `/projects`.
 7. Purge Moodle caches, then open a STACK question preview or quiz attempt and verify image upload, handwriting, recognition, and answer insertion.
 
@@ -129,8 +129,10 @@ Site administration > Plugins > Local plugins > Hand2STACK
 
 Required settings:
 
-- `Mathpix App ID`
-- `Mathpix App Key`
+- `Recognition backend`: Mathpix (default), Claude (Anthropic), OpenAI (GPT), Google Gemini, DeepSeek, or Custom (OpenAI-compatible).
+- The chosen backend's credentials: `Mathpix App ID` and `Mathpix App Key`, an API key for the others, or the endpoint URL and model for Custom. The page shows only the chosen backend's settings.
+
+A teacher can choose another configured backend for one quiz on the quiz settings page, next to the input mode, until learners attempt it. `Use this backend on every quiz` applies the site's backend everywhere.
 
 Optional settings:
 
@@ -207,24 +209,24 @@ For the ILAS Nagoya University STACK testing environment:
 1. Download the installable ZIP attached to the GitHub Release and install it from `Site administration > Plugins > Install plugins`.
 2. Complete Moodle database upgrade from `Site administration > Notifications`.
 3. Leave `Mobile public base URL` empty; the `/projects` path is detected from Moodle automatically.
-4. Fill in Mathpix credentials in plugin settings.
+4. Choose the recognition backend and fill in its credentials in plugin settings.
 5. Confirm the server cron runs every minute and purge Moodle caches.
 6. Open a STACK question preview or quiz attempt page.
 7. Upload a handwritten formula image and confirm the generated STACK expression.
 
 ## Privacy and Security
 
-- Uploaded images are sent to Mathpix for OCR.
-- Mathpix credentials are used only by Moodle PHP backend code.
+- Uploaded images, and handwriting drawn as an image or sent as strokes, go to the recognition backend the site or quiz uses: Mathpix, Anthropic, OpenAI, Google, DeepSeek, or the service an administrator configures. Each processes them on its own servers under its own terms; Google may use what a free-tier Gemini key sends to improve its products.
+- Recognition credentials are used only by Moodle PHP backend code.
 - Credentials are not exposed to browser JavaScript.
 - Mobile upload sessions are temporary and expire automatically.
 - Uploaded image files are not permanently stored by this plugin.
 - To show the review panel again after Check, Next, or Save, the browser keeps the last recognition of each answer, and a downscaled JPEG of a Free-text answer's source image, in the tab's `sessionStorage`. It is never sent to the server and is cleared when the tab is closed. On a shared computer, learners should close the browser tab when they finish.
-- Browser-provided filenames and MIME types are not trusted. Moodle verifies the actual file type, dimensions, and decodability before sending an image to Mathpix.
+- Browser-provided filenames and MIME types are not trusted. Moodle verifies the actual file type, dimensions, and decodability before sending an image for recognition.
 
 - Research event logging is off by default and limited to consenting participants. Its events use pseudonymous IDs, plus the Moodle user id only for quizzes set to Identified, are included in Moodle privacy exports, and are removed by privacy deletion requests.
 
-Site administrators should confirm that Mathpix use complies with institutional privacy and data handling policies.
+Site administrators should confirm that the recognition backend complies with institutional privacy and data handling policies, and with any ethics approval before a study.
 
 ## Development
 
@@ -250,7 +252,7 @@ PHPUnit tests are in `tests/converter/`, `tests/layout/` and `tests/research_log
 Where the code is:
 
 ```text
-classes/ocr/                 Mathpix requests and the parsed response
+classes/ocr/                 recognition backends (classes/ocr/provider/) and the parsed response
 classes/layout/              review rows and the Free-text working
 classes/converter/           LaTeX and typed input to STACK syntax
 classes/converter/rules/     one rule class per kind of notation
@@ -267,8 +269,8 @@ amd/src/modes/freetext/      review of a Free-text input's working
 Update `version.php` and `CHANGELOG.md`, commit the change to `main`, and push a matching version tag:
 
 ```bash
-git tag v0.6.3-alpha
-git push origin v0.6.3-alpha
+git tag v0.7.0-alpha
+git push origin v0.7.0-alpha
 ```
 
 The GitHub Actions workflow then runs the JavaScript tests, rebuilds `amd/build/` and fails if it differs from the committed files, checks PHP syntax, and checks that the tag matches `$plugin->release` and that `$plugin->version` is greater than the previous tag's. It then creates a GitHub Release containing:
@@ -284,5 +286,5 @@ The workflow refuses to publish if the tag does not match `$plugin->release` in 
 Current version:
 
 ```text
-0.6.3-alpha
+0.7.0-alpha
 ```
