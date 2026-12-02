@@ -11,16 +11,9 @@ in a STACK free-text input.
 
 ## How it works
 
-```mermaid
-flowchart TD
-    A["Write on screen, upload an image, or send a phone photo"]
-    A --> B["Recognize handwritten mathematics"]
-    B --> C{"STACK input type"}
-    C -->|Algebraic| D["Select and edit the expression"]
-    D --> E["Validate and insert into STACK"]
-    C -->|Free-text| F["Compare the image with the editable transcription"]
-    F --> G["Keep prose and intermediate steps in STACK"]
-```
+![Hand2STACK workflow from handwriting, image upload, and mobile capture to recognition review and learner-confirmed STACK responses](docs/images/hand2stack-workflow.png)
+
+The diagram shows Mathpix, the default recognition backend. Other configured backends use the same review workflow.
 
 Learners use STACK's own controls to check or submit their answers.
 
